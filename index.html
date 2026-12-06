@@ -100,7 +100,8 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
 .st{aspect-ratio:1;border:none;background-image:url('img/stamp_empty.png');border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#b5a88f;font-weight:700;position:relative;background-size:contain;background-position:center;background-repeat:no-repeat}
 .st.on{border:3px solid #c0392b;color:#c0392b;transform:rotate(-12deg);background-color:#fff5f2}
 .st.on.img{border:none;background-color:transparent;color:transparent}
-.addform{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.addform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.addform>*{min-width:0;width:100%;box-sizing:border-box}
 .addform input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
 .addform .wide{grid-column:1/-1}
 .addform button{grid-column:1/-1;border:none;background:var(--ink);color:#fff;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
@@ -171,6 +172,8 @@ label.pv input{width:18px;height:18px}
   .grid{grid-template-columns:1fr}
   .post{padding:13px}
   .reacts button{padding:4px 8px}
+  .addform{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:14px 12px}
 }
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
