@@ -154,6 +154,14 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
 .pop .pm{white-space:pre-wrap;max-height:40vh;overflow:auto}
 .rec{font-size:13px;background:color-mix(in srgb,var(--c,#b5643c) 10%,#fff);color:var(--ink);border-radius:8px;padding:7px 10px;line-height:1.5}
 .rec.big{font-size:15px;margin-top:10px;padding:10px 12px}.rec b{color:var(--c);margin-right:4px}
+.box input+input{margin-top:-4px}
+label.pv,.box.wide label.pv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);margin:12px 0 0;cursor:pointer}
+label.pv span{font-weight:400;font-size:12px;color:var(--sub)}
+label.pv input{width:18px;height:18px}
+.atable td,.atable th{font-size:14px}
+.atable .abtn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer;margin:2px}
+.atable .abtn.red{color:#a04a4a;border-color:#e2c3c3}
+.lock{color:#a04a4a;font-weight:700}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -196,6 +204,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
         <textarea id="fQuote" class="wide" rows="2" maxlength="500" placeholder="기억에 남는 구절 (선택)"></textarea>
         <input id="fRec" class="wide" maxlength="200" placeholder="🙌 이런 사람에게 추천해요 (선택)">
         <textarea id="fMemo" class="wide" rows="4" maxlength="2000" placeholder="소감 (길게 써도 돼요)"></textarea>
+        <label class="pv wide"><input type="checkbox" id="fPriv"> 🔒 나만 보기 <span>소감·구절·추천사 비공개 (책 제목은 책장에 보여요)</span></label>
         <button onclick="addFree()">책장에 꽂기</button>
       </div>
     </div>
@@ -224,7 +233,8 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
     <div class="grid" id="bonusGrid"></div>
   </section>
 
-  <footer>made by Tr. Olivia</footer>
+  <section id="tab-admin" hidden><div class="rx" id="adminBox"></div></section>
+  <footer><button class="golink" style="color:var(--sub);font-weight:400" onclick="openAdmin()">⚙️ 관리자</button></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -232,7 +242,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
 /* ===== 설정: Supabase 주소와 키를 넣으면 친구들과 함께 쓰기 모드로 바뀝니다 ===== */
 const SUPABASE_URL = "https://kpjbzvcvbhuakevhyruz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Q7JPoZ0VkRx4-2t1pj8Hpg_ibbRnrpM";   // 공개용 키(웹에 넣어도 되는 키)
-const CLUB = "olivia-2027";     // 모임 이름(영문). 다른 모임을 만들 땐 이것만 바꾸기
+const CLUB = "together-2027";   // 모임 코드 (서버 설정과 같아야 해요)
 
 /* ===== 책 목록: cover에 표지 이미지 주소를 넣으면 표지가 사진으로 바뀝니다 ===== */
 const BOOKS = [
@@ -264,7 +274,20 @@ const sb = LIVE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const TABLE = "bookclub_2027";
 let rows = [];       // {name,item,started,finished,memo,quote,started_on,finished_on,updated_at}
 let myName = "";
-try { myName = localStorage.getItem("bookclub_name_"+CLUB) || ""; } catch(e){}
+let myPin = "";
+try { myName = localStorage.getItem("bookclub_name_"+CLUB) || ""; myPin = localStorage.getItem("bookclub_pin_"+CLUB) || ""; } catch(e){}
+function remember(){ try{ localStorage.setItem("bookclub_name_"+CLUB,myName); localStorage.setItem("bookclub_pin_"+CLUB,myPin); }catch(e){} }
+// 서버 저장은 모두 비밀번호 확인 함수(rpc)로만
+async function rpc(fn, args){
+  const {data,error} = await sb.rpc(fn,{p_name:myName,p_pin:myPin,...args});
+  if(error){
+    if(/locked/.test(error.message)) toast("비밀번호를 5번 틀려서 10분 동안 잠겼어요");
+    else if(/bad_pin/.test(error.message)){ toast("비밀번호가 맞지 않아요. 다시 들어와 주세요"); myPin=""; remember(); askName(false); }
+    else toast("저장 실패: 다시 시도해 주세요");
+    return {ok:false};
+  }
+  return {ok:true,data};
+}
 
 const FREE = "bookclub_2027_free", REACT = "bookclub_2027_react", CMT = "bookclub_2027_comment";
 let frees = [], reacts = [], comments = [];
@@ -275,14 +298,9 @@ function saveLocal(){ try{ [["rows",rows],["free",frees],["react",reacts],["cmt"
 
 async function reload(){
   if(LIVE){
-    const q = await Promise.all([
-      sb.from(TABLE).select("name,item,started,finished,memo,quote,recommend,started_on,finished_on,updated_at").eq("club",CLUB),
-      sb.from(FREE).select("id,name,title,author,memo,quote,recommend,finished_on,created_at").eq("club",CLUB).order("id"),
-      sb.from(REACT).select("id,target,name,emoji").eq("club",CLUB),
-      sb.from(CMT).select("id,target,name,body,created_at").eq("club",CLUB).order("id")
-    ]);
-    if(q.some(x=>x.error)){ toast("불러오기 실패: 인터넷 연결을 확인해 주세요"); return; }
-    [rows,frees,reacts,comments] = q.map(x=>x.data||[]);
+    const {data,error} = await sb.rpc("bc_load",{p_name:myName||null,p_pin:myPin||null});
+    if(error||!data){ toast("불러오기 실패: 인터넷 연결을 확인해 주세요"); return; }
+    rows=data.rows; frees=data.frees; reacts=data.reacts; comments=data.comments;
   } else { rows=local("bookclub_rows_"); frees=local("bookclub_free_"); reacts=local("bookclub_react_"); comments=local("bookclub_cmt_"); }
   render();
 }
@@ -300,8 +318,8 @@ async function save(item, patch){
   if(!r.finished) r.finished_on = null;
   r.updated_at = new Date().toISOString();
   if(LIVE){
-    const {error} = await sb.from(TABLE).upsert({club:CLUB,attended:false,...r});
-    if(error){ toast("저장 실패: 다시 시도해 주세요"); return false; }
+    const res = await rpc("bc_save",{p_item:item,p_started:r.started,p_finished:r.finished,p_memo:r.memo||"",p_quote:r.quote||"",p_rec:r.recommend||"",p_s:r.started_on,p_f:r.finished_on,p_private:!!r.is_private});
+    if(!res.ok){ await reload(); return false; }
   } else saveLocal();
   render(); return true;
 }
@@ -318,7 +336,7 @@ function link(b){ return `<a href="https://www.aladin.co.kr/search/wsearchresult
 function card(b, bonus){
   const r = get(myName,b.id)||{};
   const done = members().filter(n=>get(n,b.id)?.finished);
-  const reviews = members().filter(n=>{const x=get(n,b.id); return x && (x.memo||x.quote||x.recommend);}).length;
+  const reviews = members().filter(n=>{const x=get(n,b.id); return x && (x.memo||x.quote||x.recommend) && (!x.is_private||n===myName);}).length;
   const now = !bonus && b.m===nowMonth();
   const btn = (k,on,label)=>`<button class="chk ${on?"on":""}" onclick="save('${b.id}',{${k}:${!on}})"><span class="bx">${on?"✓":""}</span>${label}</button>`;
   return `<div class="card ${now?"now":""}" style="--c:${b.c}">
@@ -332,6 +350,7 @@ function card(b, bonus){
     <div class="checks">${btn("started",r.started,r.started?`시작 ${fmt(r.started_on)}`:"읽기 시작")}${btn("finished",r.finished,r.finished?`완독 ${fmt(r.finished_on)}`:"다 읽었어요")}</div>
     <button class="write" onclick="openReview('${b.id}')">✏️ ${r.memo||r.quote||r.recommend?"내 소감 고치기":"소감·구절·추천사 남기기"}</button>
     ${r.recommend?`<div class="rec">🙌 ${esc(r.recommend)}</div>`:""}
+    ${r.is_private&&(r.memo||r.quote||r.recommend)?`<div style="font-size:12px;color:var(--sub)">🔒 나만 보는 소감</div>`:""}
     ${r.memo?`<div class="mine">${esc(r.memo)}</div>`:""}
     <div class="friends">
       <div class="dots">${done.length?done.map(n=>`<span class="dot done">${esc(n)} ✓</span>`).join(""):'<span class="empty">아직 다 읽은 사람이 없어요</span>'}</div>
@@ -350,6 +369,7 @@ function openReview(item){
     <label>📌 기억에 남는 구절 (선택)</label><textarea id="rvQ" rows="3" maxlength="500" placeholder="마음에 남은 문장을 옮겨 적어 보세요">${esc(r.quote)}</textarea>
     <label>🙌 이런 사람에게 추천해요 (추천사)</label><input id="rvR" class="memo" maxlength="200" placeholder="예: 요즘 사는 게 퍽퍽한 친구에게, 아이 재우고 혼자 울고 싶은 밤에" value="${esc(r.recommend)}">
     <label>💭 소감</label><textarea id="rvM" rows="7" maxlength="2000" placeholder="짧게도, 길게도 좋아요">${esc(r.memo)}</textarea>
+    <label class="pv"><input type="checkbox" id="rvP" ${r.is_private?"checked":""}> 🔒 나만 보기 (비공개) <span>소감·구절·추천사가 친구들에게 보이지 않아요</span></label>
     <div class="cnt"><span id="rvC">${(r.memo||"").length}</span> / 2000</div>
     <div class="dates" style="margin-top:12px"><button style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="this.closest('.modal').remove()">취소</button><button id="rvOk">저장하기</button></div>
   </div>`;
@@ -357,7 +377,7 @@ function openReview(item){
   const M=m.querySelector("#rvM"); M.oninput=()=>m.querySelector("#rvC").textContent=M.value.length;
   m.querySelector("#rvOk").onclick = async ()=>{
     const S=m.querySelector("#rvS").value||null, F=m.querySelector("#rvF").value||null;
-    const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(),
+    const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(), is_private:m.querySelector("#rvP").checked,
       started_on:S, finished_on:F, started: !!(S||F)||!!r.started, finished: !!F});
     if(ok!==false){ m.remove(); toast("💬 소감을 남겼어요!"); }
   };
@@ -368,8 +388,8 @@ function goFeed(item){ feedBook=item; document.querySelector('.tabs button[data-
 const EMOJIS = ["❤️","👏","🥹","🤣","💡","🔥"];
 function feedEntries(){
   const list = [];
-  rows.filter(r=>r.memo||r.quote||r.recommend).forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
-  frees.filter(f=>f.memo||f.quote||f.recommend).forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,f:f.finished_on,at:f.created_at||f.finished_on||""}));
+  rows.filter(r=>r.memo||r.quote||r.recommend).forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,priv:r.is_private,priv:r.is_private,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
+  frees.filter(f=>f.memo||f.quote||f.recommend).forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,priv:f.is_private,f:f.finished_on,at:f.created_at||f.finished_on||""}));
   return list.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 function renderFeed(){
@@ -380,7 +400,7 @@ function renderFeed(){
   document.getElementById("feed").innerHTML = list.length ? list.map(e=>{
     const rs = reacts.filter(x=>x.target===e.target), cs = comments.filter(x=>x.target===e.target);
     return `<div class="post" style="--c:${e.b.c}" data-t="${esc(e.target)}">
-      <div class="ph2"><b>${esc(e.name)}</b><span>님의</span><span class="bt">『${esc(e.b.t)}』</span><span>${e.f?`· 완독 ${fmt(e.f)}`:e.s?`· ${fmt(e.s)}부터 읽는 중`:""}</span></div>
+      <div class="ph2"><b>${esc(e.name)}</b><span>님의</span><span class="bt">『${esc(e.b.t)}』</span><span>${e.f?`· 완독 ${fmt(e.f)}`:e.s?`· ${fmt(e.s)}부터 읽는 중`:""}</span>${e.priv?'<span style="margin-left:auto;font-size:12px">🔒 나만 보기</span>':""}</div>
       ${e.rec?`<div class="rec big">🙌 <b>이런 분께 추천해요</b> ${esc(e.rec)}</div>`:""}
       ${e.quote?`<blockquote>“${esc(e.quote)}”</blockquote>`:""}
       ${e.memo?`<div class="body ${e.memo.length>220?"clamp":""}" onclick="this.classList.remove('clamp')">${esc(e.memo)}</div>`:""}
@@ -392,27 +412,18 @@ function renderFeed(){
 }
 async function toggleReact(btn, em){
   const t = btn.closest(".post").dataset.t;
+  if(LIVE){ if((await rpc("bc_react",{p_target:t,p_emoji:em})).ok) await reload(); return; }
   const mine = reacts.find(x=>x.target===t && x.name===myName && x.emoji===em);
-  if(LIVE){
-    const {error} = mine ? await sb.from(REACT).delete().eq("id",mine.id) : await sb.from(REACT).insert({club:CLUB,target:t,name:myName,emoji:em});
-    if(error){ toast("반응 저장 실패"); return; }
-    const {data} = await sb.from(REACT).select("id,target,name,emoji").eq("club",CLUB); reacts = data||reacts;
-  } else { mine ? reacts=reacts.filter(x=>x!==mine) : reacts.push({id:Date.now(),target:t,name:myName,emoji:em}); saveLocal(); }
-  renderFeed();
+  mine ? reacts=reacts.filter(x=>x!==mine) : reacts.push({id:Date.now(),target:t,name:myName,emoji:em}); saveLocal(); renderFeed();
 }
 async function addComment(input){
   const t = input.closest(".post").dataset.t, body = input.value.trim(); if(!body) return;
-  if(LIVE){
-    const {error} = await sb.from(CMT).insert({club:CLUB,target:t,name:myName,body});
-    if(error){ toast("댓글 저장 실패"); return; }
-    const {data} = await sb.from(CMT).select("id,target,name,body,created_at").eq("club",CLUB).order("id"); comments = data||comments;
-  } else { comments.push({id:Date.now(),target:t,name:myName,body,created_at:new Date().toISOString()}); saveLocal(); }
-  renderFeed();
+  if(LIVE){ if((await rpc("bc_comment_add",{p_target:t,p_body:body})).ok) await reload(); return; }
+  comments.push({id:Date.now(),target:t,name:myName,body,created_at:new Date().toISOString()}); saveLocal(); renderFeed();
 }
 async function delComment(id){
-  if(LIVE){ const {error}=await sb.from(CMT).delete().eq("id",id).eq("name",myName); if(error){ toast("삭제 실패"); return; } comments=comments.filter(c=>c.id!==id); }
-  else { comments=comments.filter(c=>c.id!==id); saveLocal(); }
-  renderFeed();
+  if(LIVE){ if((await rpc("bc_comment_del",{p_id:id})).ok) await reload(); return; }
+  comments=comments.filter(c=>c.id!==id); saveLocal(); renderFeed();
 }
 
 function render(){
@@ -496,14 +507,13 @@ function openBook(i){
   document.body.appendChild(m);
 }
 async function addFree(){
-  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim();
+  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim(), pv=document.getElementById("fPriv").checked;
   if(!t){ toast("책 제목을 적어 주세요"); return; }
   if(LIVE){
-    const {error} = await sb.from(FREE).insert({club:CLUB,name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,finished_on:today()});
-    if(error){ toast("저장 실패: 다시 시도해 주세요"); return; }
+    if(!(await rpc("bc_free_add",{p_title:t,p_author:a,p_memo:mm,p_quote:qq,p_rec:rr,p_private:pv})).ok) return;
     await reload();
-  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,finished_on:today(),created_at:new Date().toISOString()}); saveLocal(); render(); }
-  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value="");
+  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,is_private:pv,finished_on:today(),created_at:new Date().toISOString()}); saveLocal(); render(); }
+  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value=""); document.getElementById("fPriv").checked=false;
   toast("📚 책장에 꽂았어요!");
 }
 /* ===== 책 처방전 =====
@@ -666,58 +676,147 @@ async function prescribe(){
     ${friendRecs(pick.t).map(([n,t])=>`<div class="row"><em>친구 추천</em><span><b>${esc(n)}</b> "${esc(t)}"</span></div>`).join("")}
     <div class="row"><em>복용법</em><span>${esc(ai?.dose || DOSE[rxSel.time])}</span></div>
     <div class="row"><em>주의</em><span>${esc(ai?.warn || WARN[Math.floor(Math.random()*WARN.length)])}</span></div>
-    <div class="seal">Tr.<br>Olivia<br>약국</div>
+    <div class="seal">책<br>약국</div>
   </div>
   <button class="chip" style="margin-top:12px" onclick="prescribe()">🔄 다른 책 처방받기</button>`;
 }
 renderRx();
 
 async function delFree(id){
-  if(LIVE){ const {error}=await sb.from(FREE).delete().eq("id",id).eq("name",myName); if(error){ toast("삭제 실패"); return; } await reload(); }
+  if(LIVE){ if((await rpc("bc_free_del",{p_id:id})).ok) await reload(); return; }
   else { frees=frees.filter(f=>f.id!==id); saveLocal(); render(); }
 }
 
 function askName(change){
-  const m = document.createElement("div"); m.className="modal";
-  m.innerHTML = `<div class="box"><h2>${change?"이름 바꾸기":"반가워요! 📚"}</h2><p>모임에서 부를 이름을 적어 주세요.<br>친구들 화면에 이 이름으로 보여요.</p>
-    <input id="nmIn" maxlength="10" placeholder="예: 올리비아" value="${esc(myName)}"><button id="nmOk">시작하기</button></div>`;
+  document.querySelectorAll(".modal.nm").forEach(x=>x.remove());
+  const m = document.createElement("div"); m.className="modal nm";
+  m.innerHTML = change
+    ? `<div class="box"><h2>이름 바꾸기</h2><p>기록은 그대로 새 이름으로 옮겨져요.<br>비밀번호는 바뀌지 않아요.</p>
+       <input id="nmIn" maxlength="10" value="${esc(myName)}"><button id="nmOk">바꾸기</button></div>`
+    : `<div class="box"><h2>반가워요! 📚</h2><p>처음이면 이름과 비밀번호 4자리를 새로 정하고,<br>이미 쓰던 이름이면 그 비밀번호를 넣어 주세요.</p>
+       <input id="nmIn" maxlength="10" placeholder="이름 (예: 책벌레)" value="${esc(myName)}">
+       <input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 숫자 4자리" autocomplete="off">
+       <button id="nmOk">들어가기</button>
+       <p style="font-size:12px;margin:10px 0 0">비밀번호를 잊으면 모임 관리자에게 초기화를 부탁하세요.</p></div>`;
   document.body.appendChild(m);
-  const go = async ()=>{ const v=document.getElementById("nmIn").value.trim(); if(!v) return;
-    if(change && myName && v!==myName){
-      if(members().includes(v)){ toast("이미 있는 이름이에요. 다른 이름으로 해 주세요"); return; }
+  const go = async ()=>{
+    const v=document.getElementById("nmIn").value.trim(); if(!v) return;
+    if(change){
+      if(v===myName){ m.remove(); return; }
       if(!(await renameMe(myName,v))) return;
+      myName=v; remember(); m.remove(); await reload(); return;
     }
-    myName=v; try{localStorage.setItem("bookclub_name_"+CLUB,v);}catch(e){} m.remove(); render(); };
+    const pin=document.getElementById("pinIn").value.trim();
+    if(!/^[0-9]{4}$/.test(pin)){ toast("비밀번호는 숫자 4자리예요"); return; }
+    if(LIVE){
+      const {data,error} = await sb.rpc("bc_join",{p_name:v,p_pin:pin});
+      if(error){ toast(/locked/.test(error.message)?"5번 틀려서 10분 동안 잠겼어요":"연결 실패: 다시 시도해 주세요"); return; }
+      if(data==="bad"){ toast("비밀번호가 맞지 않아요"); return; }
+      if(data==="new") toast("🎉 새로 만들었어요. 비밀번호를 꼭 기억해 주세요!");
+      else toast("다시 만나서 반가워요!");
+    }
+    myName=v; myPin=pin; remember(); m.remove(); await reload();
+  };
   document.getElementById("nmOk").onclick=go;
-  document.getElementById("nmIn").onkeydown=e=>{ if(e.key==="Enter") go(); };
+  m.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter"&&!e.isComposing) go(); });
   document.getElementById("nmIn").focus();
 }
 async function renameMe(from,to){
   if(LIVE){
-    const res = await Promise.all([TABLE,FREE,REACT,CMT].map(t=>sb.from(t).update({name:to}).eq("club",CLUB).eq("name",from)));
-    if(res.some(x=>x.error)){ toast("이름 바꾸기 실패: 다시 시도해 주세요"); return false; }
-    await reload();
-  } else { [rows,frees,reacts,comments].forEach(a=>a.forEach(x=>{ if(x.name===from) x.name=to; })); saveLocal(); }
-  [rows,frees,reacts,comments].forEach(a=>a.forEach(x=>{ if(x.name===from) x.name=to; }));
-  // 반응·댓글 대상 주소(r:이름:책)도 새 이름으로
-  const fix = t => t.startsWith(`r:${from}:`) ? `r:${to}:`+t.slice(from.length+3) : t;
-  if(LIVE){
-    for(const [t,list] of [[REACT,reacts],[CMT,comments]]) for(const x of list.filter(x=>fix(x.target)!==x.target)){ await sb.from(t).update({target:fix(x.target)}).eq("id",x.id); }
+    const res = await rpc("bc_rename",{p_new:to});
+    if(!res.ok) return false;
+    if(res.data==="taken"){ toast("이미 있는 이름이에요. 다른 이름으로 해 주세요"); return false; }
+    toast("이름을 바꿨어요. 기록은 그대로예요 ✓"); return true;
   }
-  reacts.forEach(x=>x.target=fix(x.target)); comments.forEach(x=>x.target=fix(x.target)); if(!LIVE) saveLocal();
+  if(members().includes(to)){ toast("이미 있는 이름이에요. 다른 이름으로 해 주세요"); return false; }
+  [rows,frees,reacts,comments].forEach(a=>a.forEach(x=>{ if(x.name===from) x.name=to; }));
+  const fix = t => t.startsWith(`r:${from}:`) ? `r:${to}:`+t.slice(from.length+3) : t;
+  reacts.forEach(x=>x.target=fix(x.target)); comments.forEach(x=>x.target=fix(x.target)); saveLocal();
   toast("이름을 바꿨어요. 기록은 그대로예요 ✓"); return true;
 }
+/* ===== 관리자 ===== */
+let adminPw = "";   // 이 화면을 닫으면 사라져요 (저장 안 함)
+function openAdmin(){
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+  ["main","feed","shelf","rx","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden=true);
+  document.getElementById("tab-admin").hidden=false; window.scrollTo(0,0); renderAdmin();
+}
+async function renderAdmin(){
+  const box = document.getElementById("adminBox");
+  if(!LIVE){ box.innerHTML = `<div class="panel" style="text-align:center">관리자 기능은 서버에 연결된 상태에서만 쓸 수 있어요.</div>`; return; }
+  if(!adminPw){
+    const {data:has} = await sb.rpc("bc_admin_status");
+    box.innerHTML = has
+      ? `<div class="panel"><h3>⚙️ 관리자 로그인</h3><input id="adPw" type="password" class="memo" placeholder="관리자 비밀번호">
+         <button class="rxbtn" style="margin-top:12px" onclick="adminLogin()">들어가기</button></div>`
+      : `<div class="panel"><h3>⚙️ 관리자 비밀번호 처음 정하기</h3><p class="note" style="text-align:left">한 번만 정할 수 있어요. 6자 이상으로 정하고 잊지 않게 적어 두세요.</p>
+         <input id="adPw" type="password" class="memo" placeholder="새 관리자 비밀번호 (6자 이상)"><input id="adPw2" type="password" class="memo" style="margin-top:8px" placeholder="한 번 더 입력">
+         <button class="rxbtn" style="margin-top:12px" onclick="adminSetup()">정하기</button></div>`;
+    box.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter") (has?adminLogin:adminSetup)(); });
+    return;
+  }
+  const {data,error} = await sb.rpc("bc_admin_list",{p_pw:adminPw});
+  if(error){ adminPw=""; toast(/locked/.test(error.message)?"5번 틀려서 30분 동안 잠겼어요":"관리자 비밀번호가 맞지 않아요"); renderAdmin(); return; }
+  box.innerHTML = `<div class="shelfbar"><h3 style="margin:0">⚙️ 관리자 · 친구 ${data.length}명</h3>
+      <div><button class="chip" onclick="adminChange()">관리자 비밀번호 바꾸기</button> <button class="chip" onclick="adminPw='';document.querySelector('.tabs button').click()">나가기</button></div></div>
+    <div class="tablewrap"><table class="atable"><tr><th>이름</th><th>처음 들어온 날</th><th>완독</th><th>상태</th><th>관리</th></tr>
+    ${data.length?data.map(u=>`<tr><td class="nm">${esc(u.name)}</td><td>${fmt((u.created_at||"").slice(0,10))}</td><td>${u.done}권${u.free?` +${u.free}`:""}</td>
+      <td>${u.locked?'<span class="lock">🔒 잠김</span>':u.fails?`틀림 ${u.fails}번`:"정상"}</td>
+      <td><button class="abtn" data-n="${esc(u.name)}" onclick="adminReset(this.dataset.n)">비밀번호 초기화</button><button class="abtn red" data-n="${esc(u.name)}" onclick="adminDelete(this.dataset.n)">삭제</button></td></tr>`).join("")
+      :`<tr><td colspan="5" class="empty">아직 아무도 없어요</td></tr>`}</table></div>
+    <p class="note" style="text-align:left;margin-top:12px">비밀번호 초기화를 하면 잠금도 함께 풀려요. 새 비밀번호를 친구에게 직접 알려 주세요.</p>`;
+}
+async function adminSetup(){
+  const a=document.getElementById("adPw").value, b=document.getElementById("adPw2").value;
+  if(a.length<6){ toast("6자 이상으로 정해 주세요"); return; } if(a!==b){ toast("두 번 입력한 비밀번호가 달라요"); return; }
+  const {data} = await sb.rpc("bc_admin_setup",{p_pw:a});
+  if(data==="ok"){ adminPw=a; toast("관리자 비밀번호를 정했어요"); } else toast("이미 관리자 비밀번호가 있어요");
+  renderAdmin();
+}
+function adminLogin(){ adminPw=document.getElementById("adPw").value; if(adminPw) renderAdmin(); }
+function adminModal(html, onOk){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="box">${html}<div class="dates" style="margin-top:10px"><button style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" id="amNo">취소</button><button id="amOk">확인</button></div></div>`;
+  document.body.appendChild(m); m.querySelector("#amNo").onclick=()=>m.remove();
+  m.querySelector("#amOk").onclick=async()=>{ if(await onOk(m)!==false) m.remove(); };
+  m.querySelector("input")?.focus();
+}
+function adminReset(n){
+  adminModal(`<h2>${esc(n)} 비밀번호 초기화</h2><p>새 비밀번호 숫자 4자리를 정해서<br>친구에게 알려 주세요.</p><input id="amPin" inputmode="numeric" maxlength="4" placeholder="숫자 4자리">`, async m=>{
+    const pin=m.querySelector("#amPin").value.trim(); if(!/^[0-9]{4}$/.test(pin)){ toast("숫자 4자리로 적어 주세요"); return false; }
+    const {data,error}=await sb.rpc("bc_admin_reset",{p_pw:adminPw,p_name:n,p_pin:pin});
+    if(error||data!=="ok"){ toast("초기화 실패"); return false; }
+    toast(`${n} 님 비밀번호를 ${pin}(으)로 바꿨어요`); renderAdmin();
+  });
+}
+function adminDelete(n){
+  adminModal(`<h2>${esc(n)} 삭제</h2><p>이 이름의 기록, 소감, 책장, 반응, 댓글이<br><b>모두 지워지고 되돌릴 수 없어요.</b><br>확인하려면 이름을 그대로 적어 주세요.</p><input id="amName" placeholder="${esc(n)}">`, async m=>{
+    if(m.querySelector("#amName").value.trim()!==n){ toast("이름이 같지 않아요"); return false; }
+    const {error}=await sb.rpc("bc_admin_delete",{p_pw:adminPw,p_name:n});
+    if(error){ toast("삭제 실패"); return false; }
+    toast(`${n} 님을 삭제했어요`); await reload(); renderAdmin();
+  });
+}
+function adminChange(){
+  adminModal(`<h2>관리자 비밀번호 바꾸기</h2><input id="amNew" type="password" placeholder="새 비밀번호 (6자 이상)">`, async m=>{
+    const v=m.querySelector("#amNew").value; if(v.length<6){ toast("6자 이상으로 정해 주세요"); return false; }
+    const {data,error}=await sb.rpc("bc_admin_change",{p_pw:adminPw,p_new:v});
+    if(error||data!=="ok"){ toast("바꾸기 실패"); return false; }
+    adminPw=v; toast("관리자 비밀번호를 바꿨어요");
+  });
+}
+
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["main","feed","shelf","rx","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
+  ["main","feed","shelf","rx","friends","bonus","admin"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
   if(b.dataset.tab==="friends" && LIVE) reload();
 });
 window.addEventListener("focus",()=>{ if(LIVE) reload(); });
 
 reload();
-if(!myName) askName(false);
+if(!myName || (LIVE && !myPin)) askName(false);
 </script>
 </body>
 </html>
