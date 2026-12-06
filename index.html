@@ -106,6 +106,54 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
 .addform button{grid-column:1/-1;border:none;background:var(--ink);color:#fff;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
 .pop h2{font-size:19px;margin:6px 0 4px;word-break:keep-all}
 .pop .pm{background:#f8f3ea;border-radius:10px;padding:10px;font-size:14px;margin:12px 0;text-align:left;line-height:1.5}
+/* 책 처방전 */
+.rx{max-width:640px;margin:0 auto}
+.rx h3{font-size:16px;margin:18px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:#2f5d50;border-color:#2f5d50;color:#fff}
+.rxbtn{display:block;width:100%;margin:22px 0 8px;border:none;background:#2f5d50;color:#fff;border-radius:12px;padding:14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.paper{margin-top:18px;background:#fff;border:2px solid #2f5d50;border-radius:6px;padding:22px 22px 70px;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:pop .4s}
+@keyframes pop{from{transform:translateY(10px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+.paper .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #2f5d50;padding-bottom:8px;margin-bottom:14px}
+.paper .ph b{font-size:20px;color:#2f5d50;letter-spacing:2px}
+.paper .ph span{font-size:12px;color:var(--sub)}
+.paper .row{display:flex;gap:10px;font-size:14px;margin:6px 0;line-height:1.55}
+.paper .row em{flex:0 0 64px;font-style:normal;color:var(--sub)}
+.paper .bk{display:flex;gap:14px;align-items:center;background:#f4f8f5;border-radius:10px;padding:12px;margin:12px 0}
+.paper .bk .ti{font-size:19px}
+.paper .seal{position:absolute;right:16px;bottom:14px;width:66px;height:66px;border:3px solid #c0392b;border-radius:50%;color:#c0392b;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-14deg);opacity:.85;line-height:1.2}
+.write{width:100%;border:1.5px dashed var(--c);background:#fff;color:var(--c);border-radius:10px;padding:9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.mine{font-size:13px;color:var(--ink);background:#f8f3ea;border-radius:8px;padding:8px 10px;line-height:1.5;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.golink{background:none;border:none;color:var(--c);font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;padding:0}
+.box.wide{max-width:560px;text-align:left;max-height:90vh;overflow:auto}
+.box.wide label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 5px}
+.box.wide textarea,.box.wide input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:15px;text-align:left;margin:0;resize:vertical;background:#fff}
+.box.wide .cnt{text-align:right;font-size:12px;color:#aaa296;margin-top:3px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.post{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:16px;margin-bottom:14px}
+.post .ph2{font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.post .ph2 b{color:var(--ink);font-size:16px}
+.post .ph2 .bt{color:var(--c);font-weight:800}
+.post blockquote{margin:12px 0 4px;padding:10px 14px;background:#fbf6ec;border-left:3px solid var(--c);font-family:"Noto Serif KR",serif;font-size:15px;line-height:1.7;white-space:pre-wrap;color:#4a443b}
+.post .body{margin-top:10px;font-size:15px;line-height:1.7;white-space:pre-wrap}
+.post .body.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.reacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.reacts button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer}
+.reacts button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.reacts .who{font-size:11px;color:var(--sub);margin-left:3px}
+.cmts{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.cmts div{font-size:14px;background:#f8f3ea;border-radius:8px;padding:7px 10px;line-height:1.5}
+.cmts b{margin-right:6px}.cmts small{color:#aaa296;margin-left:6px}
+.cmts .x{background:none;border:none;color:#c9a9a9;cursor:pointer;float:right;font-size:13px}
+.cin{display:flex;gap:6px;margin-top:8px}
+.cin input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.cin button{border:none;background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.addform textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical}
+.pop .pq{font-family:"Noto Serif KR",serif;background:#fbf6ec;border-left:3px solid var(--c,#b5643c);padding:8px 12px;margin-top:12px;text-align:left;font-size:14px;white-space:pre-wrap}
+.pop .pm{white-space:pre-wrap;max-height:40vh;overflow:auto}
+.rec{font-size:13px;background:color-mix(in srgb,var(--c,#b5643c) 10%,#fff);color:var(--ink);border-radius:8px;padding:7px 10px;line-height:1.5}
+.rec.big{font-size:15px;margin-top:10px;padding:10px 12px}.rec b{color:var(--c);margin-right:4px}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -114,19 +162,25 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
   <header>
     <div class="year">2027</div>
     <h1>함께 읽는 열두 달</h1>
-    <div class="lead">한 달에 한 권 · 다 못 읽어도 모임엔 참여하기</div>
+    <div class="lead">한 달에 한 권 · 각자 읽고 소감 나누며 으쌰으쌰</div>
     <div class="me" id="me"></div>
     <div id="modeBadge"></div>
   </header>
 
   <div class="tabs">
     <button data-tab="main" class="on">📚 12권</button>
+    <button data-tab="feed">💬 소감 나눔</button>
     <button data-tab="shelf">🗂️ 내 책장</button>
+    <button data-tab="rx">💊 책 처방전</button>
     <button data-tab="friends">👭 친구들 진행</button>
     <button data-tab="bonus">✨ 보너스 책</button>
   </div>
 
   <section id="tab-main"><div class="grid" id="mainGrid"></div></section>
+  <section id="tab-feed" hidden>
+    <div class="shelfbar"><select id="feedSel" onchange="feedBook=this.value;renderFeed()"></select><button class="chip" onclick="reload()">↻ 새로고침</button></div>
+    <div id="feed"></div>
+  </section>
   <section id="tab-shelf" hidden>
     <div class="shelfbar">
       <select id="ownerSel" onchange="shelfOwner=this.value;renderShelf()"></select>
@@ -134,20 +188,36 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
     </div>
     <div class="case" id="case"></div>
     <div class="next" id="nextItem"></div>
-    <div class="panel"><h3>🎟️ 모임 참여 도장</h3><div class="stamps" id="stamps"></div></div>
+    <div class="panel"><h3>🎟️ 이달의 책 완독 도장</h3><div class="stamps" id="stamps"></div></div>
     <div class="panel" id="addPanel"><h3>📖 따로 읽은 책 꽂기</h3>
       <div class="addform">
         <input id="fTitle" maxlength="40" placeholder="책 제목">
         <input id="fAuthor" maxlength="20" placeholder="저자">
-        <input id="fMemo" class="wide" maxlength="80" placeholder="한 줄 소감 (80자)">
+        <textarea id="fQuote" class="wide" rows="2" maxlength="500" placeholder="기억에 남는 구절 (선택)"></textarea>
+        <input id="fRec" class="wide" maxlength="200" placeholder="🙌 이런 사람에게 추천해요 (선택)">
+        <textarea id="fMemo" class="wide" rows="4" maxlength="2000" placeholder="소감 (길게 써도 돼요)"></textarea>
         <button onclick="addFree()">책장에 꽂기</button>
       </div>
+    </div>
+  </section>
+  <section id="tab-rx" hidden>
+    <div class="rx">
+      <p class="note">오늘 내 상태를 고르면 책 약국에서 한 권 처방해 드려요 💊</p>
+      <h3>1. 요즘 내 상태는? <small style="color:var(--sub);font-weight:400">(여러 개 골라도 돼요)</small></h3>
+      <div class="chips" id="moodChips"></div>
+      <h3>2. 한 줄로 털어놓기 <small style="color:var(--sub);font-weight:400">(선택)</small></h3>
+      <input id="rxNote" class="memo" maxlength="100" placeholder="예: 오늘 회의가 세 개였고 아이는 감기에 걸렸어요">
+      <div style="font-size:12px;color:var(--sub);margin-top:5px">🔒 이 칸은 저장되지 않아요. 다만 AI(구글 제미나이 무료 버전)에게 전달되니, 실명이나 너무 개인적인 내용은 빼고 적어 주세요.</div>
+      <h3>3. 책 읽을 여유는?</h3>
+      <div class="chips" id="timeChips"></div>
+      <button class="rxbtn" onclick="prescribe()">처방전 받기</button>
+      <div id="rxOut"></div>
     </div>
   </section>
   <section id="tab-friends" hidden>
     <div class="toolbar"><button onclick="reload()">↻ 새로고침</button></div>
     <div class="tablewrap"><table id="fTable"></table></div>
-    <div class="legend"><span><i class="cell s"></i>읽는 중</span><span><i class="cell f"></i>다 읽음</span><span>✓ 모임 참여</span></div>
+    <div class="legend"><span><i class="cell s"></i>읽는 중</span><span><i class="cell f"></i>다 읽음</span><span>칸에 마우스를 올리면 날짜가 보여요</span></div>
   </section>
   <section id="tab-bonus" hidden>
     <p class="note">12권을 다 읽고 더 읽고 싶을 때 골라 읽어요.</p>
@@ -192,39 +262,48 @@ const BONUS = [
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 const sb = LIVE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const TABLE = "bookclub_2027";
-let rows = [];       // {name,item,started,finished,attended,memo}
+let rows = [];       // {name,item,started,finished,memo,quote,started_on,finished_on,updated_at}
 let myName = "";
 try { myName = localStorage.getItem("bookclub_name_"+CLUB) || ""; } catch(e){}
 
-const FREE = "bookclub_2027_free";
-let frees = [];      // {id,name,title,author,memo}
-let shelfOwner = "";
+const FREE = "bookclub_2027_free", REACT = "bookclub_2027_react", CMT = "bookclub_2027_comment";
+let frees = [], reacts = [], comments = [];
+let shelfOwner = "", feedBook = "";
 
 function local(k){ try{ return JSON.parse(localStorage.getItem(k+CLUB)||"[]"); }catch(e){ return []; } }
-function saveLocal(){ try{ localStorage.setItem("bookclub_rows_"+CLUB, JSON.stringify(rows)); localStorage.setItem("bookclub_free_"+CLUB, JSON.stringify(frees)); }catch(e){} }
+function saveLocal(){ try{ [["rows",rows],["free",frees],["react",reacts],["cmt",comments]].forEach(([k,v])=>localStorage.setItem("bookclub_"+k+"_"+CLUB, JSON.stringify(v))); }catch(e){} }
 
 async function reload(){
   if(LIVE){
-    const [a,b] = await Promise.all([
-      sb.from(TABLE).select("name,item,started,finished,attended,memo").eq("club",CLUB),
-      sb.from(FREE).select("id,name,title,author,memo").eq("club",CLUB).order("id")
+    const q = await Promise.all([
+      sb.from(TABLE).select("name,item,started,finished,memo,quote,recommend,started_on,finished_on,updated_at").eq("club",CLUB),
+      sb.from(FREE).select("id,name,title,author,memo,quote,recommend,finished_on,created_at").eq("club",CLUB).order("id"),
+      sb.from(REACT).select("id,target,name,emoji").eq("club",CLUB),
+      sb.from(CMT).select("id,target,name,body,created_at").eq("club",CLUB).order("id")
     ]);
-    if(a.error||b.error){ toast("불러오기 실패: 인터넷 연결을 확인해 주세요"); return; }
-    rows = a.data||[]; frees = b.data||[];
-  } else { rows = local("bookclub_rows_"); frees = local("bookclub_free_"); }
+    if(q.some(x=>x.error)){ toast("불러오기 실패: 인터넷 연결을 확인해 주세요"); return; }
+    [rows,frees,reacts,comments] = q.map(x=>x.data||[]);
+  } else { rows=local("bookclub_rows_"); frees=local("bookclub_free_"); reacts=local("bookclub_react_"); comments=local("bookclub_cmt_"); }
   render();
 }
 function get(name,item){ return rows.find(r=>r.name===name && r.item===item); }
+function today(){ const d=new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+const fmt = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : "";
 async function save(item, patch){
   let r = get(myName,item);
-  if(!r){ r={name:myName,item,started:false,finished:false,attended:false,memo:""}; rows.push(r); }
+  if(!r){ r={name:myName,item,started:false,finished:false,memo:"",quote:"",recommend:"",started_on:null,finished_on:null}; rows.push(r); }
   Object.assign(r,patch);
-  if(patch.finished) r.started = true;
+  if(r.finished) r.started = true;
+  if(r.started && !r.started_on) r.started_on = today();
+  if(r.finished && !r.finished_on) r.finished_on = today();
+  if(!r.started){ r.started_on = null; r.finished = false; }
+  if(!r.finished) r.finished_on = null;
+  r.updated_at = new Date().toISOString();
   if(LIVE){
-    const {error} = await sb.from(TABLE).upsert({club:CLUB,...r,updated_at:new Date().toISOString()});
-    if(error){ toast("저장 실패: 다시 시도해 주세요"); return; }
+    const {error} = await sb.from(TABLE).upsert({club:CLUB,attended:false,...r});
+    if(error){ toast("저장 실패: 다시 시도해 주세요"); return false; }
   } else saveLocal();
-  render();
+  render(); return true;
 }
 
 /* ===== 화면 ===== */
@@ -238,11 +317,10 @@ function link(b){ return `<a href="https://www.aladin.co.kr/search/wsearchresult
 
 function card(b, bonus){
   const r = get(myName,b.id)||{};
-  const others = members().filter(n=>n!==myName);
   const done = members().filter(n=>get(n,b.id)?.finished);
-  const memos = members().map(n=>[n,get(n,b.id)?.memo]).filter(x=>x[1] && x[0]!==myName);
+  const reviews = members().filter(n=>{const x=get(n,b.id); return x && (x.memo||x.quote||x.recommend);}).length;
   const now = !bonus && b.m===nowMonth();
-  const btn = (k,label)=>`<button class="chk ${r[k]?"on":""}" onclick="save('${b.id}',{${k}:${!r[k]}})"><span class="bx">${r[k]?"✓":""}</span>${label}</button>`;
+  const btn = (k,on,label)=>`<button class="chk ${on?"on":""}" onclick="save('${b.id}',{${k}:${!on}})"><span class="bx">${on?"✓":""}</span>${label}</button>`;
   return `<div class="card ${now?"now":""}" style="--c:${b.c}">
     <div class="top">${coverHTML(b)}
       <div class="info">
@@ -251,13 +329,90 @@ function card(b, bonus){
         <div class="au2">${esc(b.a)}${bonus?` · ${esc(b.tag)}`:""}${link(b)}</div>
       </div>
     </div>
-    <div class="checks">${btn("started","읽기 시작")}${btn("finished","다 읽음")}${bonus?"":btn("attended","모임 참여")}</div>
-    <input class="memo" maxlength="80" placeholder="한 줄 소감 (80자)" value="${esc(r.memo)}" onchange="save('${b.id}',{memo:this.value.trim()})">
-    ${others.length||!LIVE?`<div class="friends">
+    <div class="checks">${btn("started",r.started,r.started?`시작 ${fmt(r.started_on)}`:"읽기 시작")}${btn("finished",r.finished,r.finished?`완독 ${fmt(r.finished_on)}`:"다 읽었어요")}</div>
+    <button class="write" onclick="openReview('${b.id}')">✏️ ${r.memo||r.quote||r.recommend?"내 소감 고치기":"소감·구절·추천사 남기기"}</button>
+    ${r.recommend?`<div class="rec">🙌 ${esc(r.recommend)}</div>`:""}
+    ${r.memo?`<div class="mine">${esc(r.memo)}</div>`:""}
+    <div class="friends">
       <div class="dots">${done.length?done.map(n=>`<span class="dot done">${esc(n)} ✓</span>`).join(""):'<span class="empty">아직 다 읽은 사람이 없어요</span>'}</div>
-      ${memos.length?`<div class="fm">${memos.map(([n,m])=>`<div><b>${esc(n)}</b>${esc(m)}</div>`).join("")}</div>`:""}
-    </div>`:""}
+      ${reviews?`<button class="golink" onclick="goFeed('${b.id}')">💬 소감 ${reviews}개 보러 가기 →</button>`:""}
+    </div>
   </div>`;
+}
+function bookById(id){ return BOOKS.find(b=>b.id===id) || BONUS.find(b=>b.id===id); }
+function openReview(item){
+  const b = bookById(item), r = get(myName,item)||{};
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<div class="box wide" style="--c:${b.c}">
+    <div class="tag" style="color:${b.c};margin:0">${b.m?b.m+"월의 책":"보너스 책"}</div><h2 style="text-align:left">${esc(b.t)}</h2>
+    <div class="dates"><div><label>읽기 시작한 날</label><input type="date" id="rvS" value="${r.started_on||""}"></div>
+    <div><label>다 읽은 날</label><input type="date" id="rvF" value="${r.finished_on||""}"></div></div>
+    <label>📌 기억에 남는 구절 (선택)</label><textarea id="rvQ" rows="3" maxlength="500" placeholder="마음에 남은 문장을 옮겨 적어 보세요">${esc(r.quote)}</textarea>
+    <label>🙌 이런 사람에게 추천해요 (추천사)</label><input id="rvR" class="memo" maxlength="200" placeholder="예: 요즘 사는 게 퍽퍽한 친구에게, 아이 재우고 혼자 울고 싶은 밤에" value="${esc(r.recommend)}">
+    <label>💭 소감</label><textarea id="rvM" rows="7" maxlength="2000" placeholder="짧게도, 길게도 좋아요">${esc(r.memo)}</textarea>
+    <div class="cnt"><span id="rvC">${(r.memo||"").length}</span> / 2000</div>
+    <div class="dates" style="margin-top:12px"><button style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="this.closest('.modal').remove()">취소</button><button id="rvOk">저장하기</button></div>
+  </div>`;
+  document.body.appendChild(m);
+  const M=m.querySelector("#rvM"); M.oninput=()=>m.querySelector("#rvC").textContent=M.value.length;
+  m.querySelector("#rvOk").onclick = async ()=>{
+    const S=m.querySelector("#rvS").value||null, F=m.querySelector("#rvF").value||null;
+    const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(),
+      started_on:S, finished_on:F, started: !!(S||F)||!!r.started, finished: !!F});
+    if(ok!==false){ m.remove(); toast("💬 소감을 남겼어요!"); }
+  };
+}
+function goFeed(item){ feedBook=item; document.querySelector('.tabs button[data-tab="feed"]').click(); }
+
+/* ===== 소감 나눔 ===== */
+const EMOJIS = ["❤️","👏","🥹","🤣","💡","🔥"];
+function feedEntries(){
+  const list = [];
+  rows.filter(r=>r.memo||r.quote||r.recommend).forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
+  frees.filter(f=>f.memo||f.quote||f.recommend).forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,f:f.finished_on,at:f.created_at||f.finished_on||""}));
+  return list.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function renderFeed(){
+  const all = feedEntries();
+  const sel = document.getElementById("feedSel");
+  sel.innerHTML = `<option value="">📚 전체 소감 (${all.length})</option><option value="rec" ${feedBook==="rec"?"selected":""}>🙌 추천사만 모아 보기 (${all.filter(e=>e.rec).length})</option>` + [...BOOKS,...BONUS].map(b=>{const n=all.filter(e=>e.item===b.id).length; return `<option value="${b.id}" ${feedBook===b.id?"selected":""}>${b.m?b.m+"월 · ":"보너스 · "}${esc(b.t)} (${n})</option>`;}).join("") + `<option value="free" ${feedBook==="free"?"selected":""}>📖 따로 읽은 책 (${all.filter(e=>e.item==="free").length})</option>`;
+  const list = feedBook==="rec" ? all.filter(e=>e.rec) : feedBook ? all.filter(e=>e.item===feedBook) : all;
+  document.getElementById("feed").innerHTML = list.length ? list.map(e=>{
+    const rs = reacts.filter(x=>x.target===e.target), cs = comments.filter(x=>x.target===e.target);
+    return `<div class="post" style="--c:${e.b.c}" data-t="${esc(e.target)}">
+      <div class="ph2"><b>${esc(e.name)}</b><span>님의</span><span class="bt">『${esc(e.b.t)}』</span><span>${e.f?`· 완독 ${fmt(e.f)}`:e.s?`· ${fmt(e.s)}부터 읽는 중`:""}</span></div>
+      ${e.rec?`<div class="rec big">🙌 <b>이런 분께 추천해요</b> ${esc(e.rec)}</div>`:""}
+      ${e.quote?`<blockquote>“${esc(e.quote)}”</blockquote>`:""}
+      ${e.memo?`<div class="body ${e.memo.length>220?"clamp":""}" onclick="this.classList.remove('clamp')">${esc(e.memo)}</div>`:""}
+      <div class="reacts">${EMOJIS.map(em=>{const who=rs.filter(x=>x.emoji===em); const on=who.some(x=>x.name===myName);
+        return `<button class="${on?"on":""}" onclick="toggleReact(this,'${em}')" title="${esc(who.map(x=>x.name).join(", "))}">${em}${who.length?` <b>${who.length}</b>`:""}</button>`;}).join("")}</div>
+      <div class="cmts">${cs.map(c=>`<div>${c.name===myName?`<button class="x" onclick="delComment(${c.id})">✕</button>`:""}<b>${esc(c.name)}</b>${esc(c.body)}<small>${fmt((c.created_at||"").slice(0,10))}</small></div>`).join("")}</div>
+      <div class="cin"><input maxlength="300" placeholder="댓글로 응원하기" onkeydown="if(event.key==='Enter'&&!event.isComposing)addComment(this)"><button onclick="addComment(this.previousElementSibling)">등록</button></div>
+    </div>`;}).join("") : `<div class="panel" style="text-align:center;color:var(--sub)">아직 소감이 없어요. 첫 소감을 남겨 보세요! ✏️</div>`;
+}
+async function toggleReact(btn, em){
+  const t = btn.closest(".post").dataset.t;
+  const mine = reacts.find(x=>x.target===t && x.name===myName && x.emoji===em);
+  if(LIVE){
+    const {error} = mine ? await sb.from(REACT).delete().eq("id",mine.id) : await sb.from(REACT).insert({club:CLUB,target:t,name:myName,emoji:em});
+    if(error){ toast("반응 저장 실패"); return; }
+    const {data} = await sb.from(REACT).select("id,target,name,emoji").eq("club",CLUB); reacts = data||reacts;
+  } else { mine ? reacts=reacts.filter(x=>x!==mine) : reacts.push({id:Date.now(),target:t,name:myName,emoji:em}); saveLocal(); }
+  renderFeed();
+}
+async function addComment(input){
+  const t = input.closest(".post").dataset.t, body = input.value.trim(); if(!body) return;
+  if(LIVE){
+    const {error} = await sb.from(CMT).insert({club:CLUB,target:t,name:myName,body});
+    if(error){ toast("댓글 저장 실패"); return; }
+    const {data} = await sb.from(CMT).select("id,target,name,body,created_at").eq("club",CLUB).order("id"); comments = data||comments;
+  } else { comments.push({id:Date.now(),target:t,name:myName,body,created_at:new Date().toISOString()}); saveLocal(); }
+  renderFeed();
+}
+async function delComment(id){
+  if(LIVE){ const {error}=await sb.from(CMT).delete().eq("id",id).eq("name",myName); if(error){ toast("삭제 실패"); return; } comments=comments.filter(c=>c.id!==id); }
+  else { comments=comments.filter(c=>c.id!==id); saveLocal(); }
+  renderFeed();
 }
 
 function render(){
@@ -271,10 +426,11 @@ function render(){
     (ms.length?ms.map(n=>{
       const cnt = BOOKS.filter(b=>get(n,b.id)?.finished).length;
       const bonus = BONUS.filter(b=>get(n,b.id)?.finished).length;
-      return `<tr><td class="nm">${esc(n)}</td>${BOOKS.map(b=>{const r=get(n,b.id)||{};return `<td><div class="cell ${r.finished?"f":r.started?"s":""}">${r.attended?"✓":""}</div></td>`}).join("")}
+      return `<tr><td class="nm">${esc(n)}</td>${BOOKS.map(b=>{const r=get(n,b.id)||{};return `<td title="${r.started_on?"시작 "+fmt(r.started_on):""}${r.finished_on?" · 완독 "+fmt(r.finished_on):""}"><div class="cell ${r.finished?"f":r.started?"s":""}"></div></td>`}).join("")}
       <td><b>${cnt}</b>/12${bonus?` <span style="color:var(--accent)">+${bonus}</span>`:""}<div class="bar"><i style="width:${cnt/12*100}%"></i></div></td></tr>`;
     }).join(""):`<tr><td colspan="14" class="empty">아직 기록이 없어요</td></tr>`);
   renderShelf();
+  renderFeed();
 }
 
 /* ===== 내 책장 ===== */
@@ -292,9 +448,9 @@ const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 
 function shelfBooks(n){
   const list = [];
-  BOOKS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"club",b,memo:r.memo}); });
-  BONUS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"bonus",b,memo:r.memo}); });
-  frees.filter(f=>f.name===n).forEach(f=>list.push({k:"free",b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12],tag:"따로 읽은 책"},memo:f.memo,id:f.id}));
+  BOOKS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"club",b,memo:r.memo,quote:r.quote,rec:r.recommend,f:r.finished_on}); });
+  BONUS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"bonus",b,memo:r.memo,quote:r.quote,rec:r.recommend,f:r.finished_on}); });
+  frees.filter(f=>f.name===n).forEach(f=>list.push({k:"free",b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12],tag:"따로 읽은 책"},memo:f.memo,quote:f.quote,rec:f.recommend,f:f.finished_on,id:f.id}));
   return list;
 }
 let shelfList = [];
@@ -319,9 +475,9 @@ function renderShelf(){
   document.getElementById("nextItem").textContent = itemNo<ITEMS.length
     ? `✨ ${left}권 더 읽으면 '${ITEMS[itemNo].n}'이(가) 책장에 생겨요` + (clubDone<12?` · 모임 책 12권을 다 읽으면 🏆 트로피!`:"")
     : (clubDone<12?"모임 책 12권을 다 읽으면 🏆 트로피가 생겨요!":"🎉 모든 아이템을 모았어요!");
-  const att = BOOKS.map(b=>!!get(shelfOwner,b.id)?.attended);
+  const att = BOOKS.map(b=>!!get(shelfOwner,b.id)?.finished);
   document.getElementById("stamps").innerHTML = BOOKS.map((b,i)=> att[i]
-    ? `<div class="st on img" style="background-image:url('img/stamp.png')" title="${b.m}월 참여"><span class="sfb">${b.m}월</span></div>`
+    ? `<div class="st on img" style="background-image:url('img/stamp.png')" title="${b.m}월 완독"><span class="sfb">${b.m}월</span></div>`
     : `<div class="st">${b.m}월</div>`).join("");
   // 도장 그림이 없으면 빨간 도장 모양으로
   const test = new Image(); test.onerror=()=>document.querySelectorAll(".st.on").forEach(s=>{s.classList.remove("img");s.style.backgroundImage="";}); test.src="img/stamp.png";
@@ -331,23 +487,191 @@ function openBook(i){
   const x = shelfList[i]; const mine = shelfOwner===myName;
   const m = document.createElement("div"); m.className="modal"; m.onclick=e=>{ if(e.target===m) m.remove(); };
   m.innerHTML = `<div class="box pop"><div class="tag" style="color:${x.b.c}">${esc(x.k==="club"?x.b.m+"월 모임 책":x.k==="bonus"?"보너스 책":"따로 읽은 책")}</div>
-    <h2>${esc(x.b.t)}</h2><div class="au2">${esc(x.b.a)}</div>
+    <h2>${esc(x.b.t)}</h2><div class="au2">${esc(x.b.a)}${x.f?` · 완독 ${fmt(x.f)}`:""}</div>
+    ${x.rec?`<div class="rec" style="--c:${x.b.c};margin-top:12px;text-align:left">🙌 <b>이런 분께 추천</b>${esc(x.rec)}</div>`:""}
+    ${x.quote?`<div class="pq" style="--c:${x.b.c}">“${esc(x.quote)}”</div>`:""}
     <div class="pm">${x.memo?esc(x.memo):'<span class="empty">소감이 아직 없어요</span>'}</div>
     <button onclick="this.closest('.modal').remove()">닫기</button>
     ${x.k==="free"&&mine?`<button class="del" onclick="delFree(${x.id});this.closest('.modal').remove()">책장에서 빼기</button>`:""}</div>`;
   document.body.appendChild(m);
 }
 async function addFree(){
-  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim();
+  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim();
   if(!t){ toast("책 제목을 적어 주세요"); return; }
   if(LIVE){
-    const {error} = await sb.from(FREE).insert({club:CLUB,name:myName,title:t,author:a,memo:mm});
+    const {error} = await sb.from(FREE).insert({club:CLUB,name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,finished_on:today()});
     if(error){ toast("저장 실패: 다시 시도해 주세요"); return; }
     await reload();
-  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm}); saveLocal(); render(); }
-  ["fTitle","fAuthor","fMemo"].forEach(id=>document.getElementById(id).value="");
+  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,finished_on:today(),created_at:new Date().toISOString()}); saveLocal(); render(); }
+  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value="");
   toast("📚 책장에 꽂았어요!");
 }
+/* ===== 책 처방전 =====
+   AI(제미나이)는 아래 CATALOG 안의 후보 책 중에서만 고르게 해서, 없는 책을 추천하지 않아요.
+   AI 연결이 안 되면 자동으로 기본 처방(규칙)으로 바뀌어요. */
+const MOOD_GROUPS = [
+  ["마음", [["angry","😡 화가 난다"],["tired","😮‍💨 지쳤다"],["hate","👿 미운 사람이 있다"],["blue","🌧️ 울적하다"],["anxious","😰 불안하다"],["lonely","🥲 외롭다"],["lethargic","🫠 아무것도 하기 싫다"],["selfesteem","🥀 자존감 바닥"]]],
+  ["생활", [["kid","🧒 육아 고민"],["school","🏫 교실이 힘들다"],["money","💸 돈 걱정"],["sleep","😴 잠이 부족하다"],["busy","⏰ 시간이 없다"],["change","📦 큰 변화를 앞뒀다"],["work","💼 일이 지겹다"]]],
+  ["기분 전환", [["dopamine","🎆 도파민 팡팡"],["laugh","😂 웃고 싶다"],["romance","💘 설레고 싶다"],["thrill","🔪 스릴이 필요해"],["travel","✈️ 떠나고 싶다"],["food","🍳 맛있는 게 땡긴다"]]],
+  ["성장", [["motiv","🔥 의욕 충전"],["think","🌀 생각이 많다"],["deep","🌊 깊이 빠지고 싶다"],["start","🌱 새로 시작하고 싶다"]]],
+];
+const MOODS = MOOD_GROUPS.flatMap(g=>g[1]);
+const TIMES = [["s","자투리 10분"],["m","하루 30분"],["l","주말·방학 통째로"]];
+// 제목|저자|어울리는 상태|여유(s/m/l)|한 줄 소개
+const CATALOG_RAW = `
+작별하지 않는다|한강|blue deep|l|아픈 역사를 조용히 끝까지 지켜보는 소설
+아주 작은 습관의 힘|제임스 클리어|motiv lethargic start busy|s m|거창한 결심 대신 아주 작은 습관부터 시작하는 법
+긴긴밤|루리|blue tired kid lonely|s|코뿔소와 어린 펭귄이 함께 걷는 짧고 깊은 동화
+콰이어트|수전 케인|tired selfesteem anxious|m|조용한 사람이 가진 힘에 대한 책
+물고기는 존재하지 않는다|룰루 밀러|think blue|m|과학 이야기인데 반전 소설처럼 읽히는 논픽션
+역사의 쓸모|최태성|motiv think|s m|역사 속 인물에게서 삶의 힌트를 얻는 책
+돈의 심리학|모건 하우절|money think|s m|돈을 대하는 마음과 태도에 대한 짧은 이야기 모음
+파친코|이민진|deep|l|재일조선인 가족 4대의 대하소설
+불안 세대|조너선 하이트|kid school anxious|m|스마트폰 시대 아이들의 불안에 대한 책
+마흔에 읽는 쇼펜하우어|강용수|think blue hate|s m|쇼펜하우어 철학으로 보는 중년의 삶
+우리는 왜 잠을 자야 할까|매슈 워커|sleep tired|m|잠의 과학을 쉽게 풀어 쓴 책
+이처럼 사소한 것들|클레어 키건|tired blue busy|s|크리스마스 무렵 한 남자의 작은 선택을 그린 얇은 소설
+시선으로부터,|정세랑|laugh start blue|m|유쾌하고 단단한 여성 3대 가족 이야기
+아몬드|손원평|kid school lonely|m|감정을 잘 느끼지 못하는 소년의 성장 이야기
+여행의 이유|김영하|travel think tired|s|여행에 대한 생각을 담은 산문집
+코스모스|칼 세이건|deep think|l|우주에 대한 과학 고전
+사피엔스|유발 하라리|deep think|l|인류의 역사를 크게 훑는 책
+도둑맞은 집중력|요한 하리|busy dopamine anxious|m|집중력을 잃어버린 이유를 파헤친 책
+불편한 편의점|김호연|tired lonely laugh|m|동네 편의점에서 벌어지는 따뜻한 이야기
+나의 돈키호테|김호연|start motiv laugh|m|옛 비디오 가게 아저씨를 찾아 나서는 이야기
+달러구트 꿈 백화점|이미예|sleep dopamine tired|m|꿈을 사고파는 백화점이 나오는 판타지
+보건교사 안은영|정세랑|laugh school dopamine|m|학교의 이상한 것들을 물리치는 보건 선생님 이야기
+어서 오세요, 휴남동 서점입니다|황보름|tired work start lethargic|m|동네 서점에서 쉬어 가는 사람들 이야기
+메리골드 마음 세탁소|윤정은|blue tired anxious|s|마음의 얼룩을 지워 주는 세탁소 이야기
+모순|양귀자|think deep romance|m|사랑과 삶의 선택을 다룬 오래 사랑받은 소설
+홍학의 자리|정해연|thrill dopamine|m|반전이 강한 추리소설
+종의 기원|정유정|thrill deep|m|악인의 시선으로 쓴 스릴러
+7년의 밤|정유정|thrill deep|l|한 사건을 둘러싼 긴장감 넘치는 장편
+82년생 김지영|조남주|angry kid work|s|평범한 여성의 삶을 담담하게 그린 소설
+소년이 온다|한강|deep angry|m|5·18을 다룬 소설
+쇼코의 미소|최은영|lonely blue|m|관계와 마음을 섬세하게 그린 단편집
+밝은 밤|최은영|deep lonely|l|증조모부터 이어지는 여성들의 이야기
+우리가 빛의 속도로 갈 수 없다면|김초엽|lonely think|s m|따뜻한 SF 단편집
+지구 끝의 온실|김초엽|deep start|m|멸망 이후 식물과 사람들의 SF 장편
+아버지의 해방일지|정지아|laugh blue|m|아버지 장례식장에서 펼쳐지는 웃기고 짠한 이야기
+체공녀 강주룡|박서련|angry motiv|m|고공농성을 한 여성 노동자 이야기
+구의 증명|최진영|romance deep|s|강렬한 사랑 이야기
+이토록 평범한 미래|김연수|blue start|m|시간과 미래에 대한 단편집
+하얼빈|김훈|deep motiv|m|안중근의 하얼빈 거사를 그린 소설
+순례 주택|유은실|kid laugh|s|유쾌한 청소년 소설
+페인트|이희영|kid school|s|아이가 부모를 고르는 세상의 청소년 소설
+시간을 파는 상점|김선영|kid school|m|고민을 해결해 주는 청소년 소설
+천 개의 파랑|천선란|lonely motiv|m|로봇 기수와 경주마의 따뜻한 SF
+급류|정대건|romance deep|m|두 사람의 사랑과 상처를 다룬 소설
+미드나잇 라이브러리|매트 헤이그|blue start think|m|다른 선택을 했다면 어땠을지 살아 보는 도서관 이야기
+오베라는 남자|프레드릭 배크만|angry hate laugh lonely|m|까칠한 이웃 할아버지의 웃기고 따뜻한 이야기
+불안한 사람들|프레드릭 배크만|anxious laugh|m|엉뚱한 인질극 속 사람들 이야기
+나미야 잡화점의 기적|히가시노 게이고|tired lonely|m|고민 상담 편지가 오가는 잡화점 이야기
+용의자 X의 헌신|히가시노 게이고|thrill|m|천재 수학자가 나오는 추리소설
+클라라와 태양|가즈오 이시구로|lonely deep|m|인공지능 친구 로봇의 시선으로 본 이야기
+오만과 편견|제인 오스틴|romance laugh|l|티격태격 로맨스 고전
+작은 아씨들|루이자 메이 올콧|kid start|l|네 자매의 성장 이야기
+프로젝트 헤일메리|앤디 위어|dopamine laugh thrill|l|우주에서 홀로 깨어난 과학 교사의 모험
+마션|앤디 위어|laugh dopamine motiv|m|화성에 혼자 남은 우주비행사의 생존기
+해리 포터와 마법사의 돌|J.K. 롤링|dopamine|m|마법 학교 이야기의 시작
+데미안|헤르만 헤세|think deep start|m|자기 자신을 찾아가는 성장 소설
+어린 왕자|생텍쥐페리|lonely think|s|어른이 되어 다시 읽으면 다른 동화
+노인과 바다|어니스트 헤밍웨이|motiv deep|s|거대한 물고기와 싸우는 노인 이야기
+키친|요시모토 바나나|blue food lonely|s|부엌에서 위로를 얻는 짧은 소설
+달과 6펜스|서머싯 몸|work start|m|모든 걸 버리고 그림을 택한 남자 이야기
+리틀 포레스트|이가라시 다이스케|food tired lethargic|s|시골에서 직접 밥을 지어 먹는 만화
+가재가 노래하는 곳|델리아 오언스|lonely thrill travel|l|습지에서 홀로 자란 소녀와 사건 이야기
+위대한 개츠비|F. 스콧 피츠제럴드|romance|s|화려한 파티와 이루지 못한 사랑
+나의 라임 오렌지나무|J.M. 바스콘셀로스|kid blue|m|가난하지만 상상력 많은 소년 이야기
+편의점 인간|무라타 사야카|work lonely|s|편의점 일에 맞춰 사는 여자의 이야기
+일의 기쁨과 슬픔|장류진|work laugh|s|직장인의 웃픈 현실을 담은 단편집
+오늘 밤, 세계에서 이 사랑이 사라진다 해도|이치조 미사키|romance|m|기억을 잃는 소녀와의 풋풋한 사랑
+기분이 태도가 되지 않게|레몬심리|angry hate|s|감정에 휘둘리지 않는 법
+미움받을 용기|기시미 이치로, 고가 후미타케|hate selfesteem|m|아들러 심리학을 대화로 풀어낸 책
+나는 나로 살기로 했다|김수현|selfesteem hate|s|남 눈치 보지 않고 나답게 사는 법
+데일 카네기 인간관계론|데일 카네기|hate work|m|사람을 대하는 법의 고전
+당신이 옳다|정혜신|blue hate lonely|m|공감과 마음 치유에 대한 책
+오은영의 화해|오은영|angry kid blue|m|어린 시절의 나와 화해하는 법
+어떻게 말해줘야 할까|오은영|kid|m|아이에게 하는 말에 대한 책
+회복탄력성|김주환|anxious blue motiv|m|다시 일어서는 마음의 힘에 대한 책
+불안|알랭 드 보통|anxious think|m|불안의 이유를 철학으로 살펴보는 책
+원씽|게리 켈러, 제이 파파산|busy work motiv|m|가장 중요한 한 가지에 집중하는 법
+도파민네이션|애나 렘키|dopamine|m|쾌락과 중독의 과학
+돈의 속성|김승호|money|m|돈을 다루는 원칙에 대한 책
+부자 아빠 가난한 아빠|로버트 기요사키|money|m|돈 공부의 입문서
+세이노의 가르침|세이노|money motiv angry|l|돈과 일에 대한 아주 직설적인 조언
+역행자|자청|money motiv start|m|평범한 사람이 삶을 바꾸는 방법에 대한 책
+인생이 빛나는 정리의 마법|곤도 마리에|change start lethargic|s|설레지 않는 물건을 버리는 정리법
+숨결이 바람 될 때|폴 칼라니티|deep think|m|젊은 의사가 삶의 끝에서 쓴 기록
+지적 대화를 위한 넓고 얕은 지식|채사장|think start|m|역사·경제·정치를 한 번에 훑는 교양서
+총, 균, 쇠|재레드 다이아몬드|deep think|l|문명의 차이가 생긴 이유를 다룬 책
+달리기를 말할 때 내가 하고 싶은 이야기|무라카미 하루키|motiv start|s|소설가가 달리기에 대해 쓴 에세이
+먹고 기도하고 사랑하라|엘리자베스 길버트|travel food romance start|l|이탈리아·인도·발리로 떠난 1년의 기록
+`;
+const SRC = {}; BOOKS.forEach(b=>SRC[b.t]=[b.m+"월 모임 책",b.c,b.cover]); BONUS.forEach(b=>SRC[b.t]=["보너스 책",b.c,b.cover]);
+const CATALOG = CATALOG_RAW.trim().split("\n").map((l,i)=>{ const [t,a,tags,len,why]=l.split("|");
+  const s=SRC[t]; return {id:"b"+i,t,a,tags,len,why,src:s?s[0]:"책 약국 추천",c:s?s[1]:PALETTE[hash(t)%12],cover:s?s[2]:""}; });
+
+const DOSE = {s:"자기 전 10분, 하루 5쪽씩 복용", m:"하루 30분, 따뜻한 차와 함께 복용", l:"주말에 몰아서 한 번에 복용"};
+const WARN = ["읽다가 잠들어도 부작용 없음","친구에게 나눠 줘도 효과가 줄지 않음","과다 복용 시 밤샘 독서 주의","다 못 읽어도 효과 있음","책장에 꽂아 두기만 해도 약간의 효과"];
+const rxSel = {mood:new Set(), time:"m"}; let rxLast = "", rxBusy = false;
+function renderRx(){
+  document.getElementById("moodChips").innerHTML = MOOD_GROUPS.map(([g,list])=>`<div style="width:100%;font-size:12px;color:var(--sub);margin-top:4px">${g}</div>`+list.map(([k,l])=>`<button class="chip ${rxSel.mood.has(k)?"on":""}" onclick="rxSel.mood.has('${k}')?rxSel.mood.delete('${k}'):rxSel.mood.add('${k}');renderRx()">${l}</button>`).join("")).join("");
+  document.getElementById("timeChips").innerHTML = TIMES.map(([k,l])=>`<button class="chip ${rxSel.time===k?"on":""}" onclick="rxSel.time='${k}';renderRx()">${l}</button>`).join("");
+}
+function rxRank(){
+  return CATALOG.map(b=>{
+    const hit = b.tags.split(" ").filter(t=>rxSel.mood.has(t)).length;
+    const fit = b.len.split(" ").includes(rxSel.time) ? 1 : 0;
+    return {b, s: hit*2 + fit + Math.random()*1.5};
+  }).filter(x=>x.b.t!==rxLast).sort((a,b)=>b.s-a.s);
+}
+function friendRecs(title){
+  const out = [];
+  rows.forEach(r=>{ const b=bookById(r.item); if(b && b.t===title && r.recommend) out.push([r.name,r.recommend]); });
+  frees.forEach(f=>{ if(f.title.replace(/\s/g,"")===title.replace(/\s/g,"") && f.recommend) out.push([f.name,f.recommend]); });
+  return out.slice(0,3);
+}
+async function prescribe(){
+  const note = (document.getElementById("rxNote")?.value||"").trim();
+  if(!rxSel.mood.size && !note){ toast("상태를 고르거나 한 줄로 적어 주세요"); return; }
+  if(rxBusy) return; rxBusy = true;
+  const out = document.getElementById("rxOut");
+  out.innerHTML = `<div class="paper" style="text-align:center;color:var(--sub);padding:40px">💊 약사가 처방전을 쓰고 있어요…</div>`;
+  const ranked = rxRank();
+  const moods = MOODS.filter(([k])=>rxSel.mood.has(k)).map(([,l])=>l.replace(/^\S+\s/,""));
+  let pick = null, ai = null;
+  if(LIVE){
+    // 상위 14권 + 무작위 4권을 후보로 보냄 → AI는 이 안에서만 고름
+    const cands = ranked.slice(0,14).map(x=>x.b);
+    ranked.slice(14).sort(()=>Math.random()-.5).slice(0,4).forEach(x=>cands.push(x.b));
+    try{
+      const r = await fetch(SUPABASE_URL+"/functions/v1/book-rx",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({club:CLUB,name:myName,moods,note,time:TIMES.find(t=>t[0]===rxSel.time)[1],candidates:cands.map(b=>({id:b.id,t:b.t,a:b.a,why:b.why}))})});
+      const d = await r.json();
+      if(r.ok && d.id){ ai = d; pick = CATALOG.find(b=>b.id===d.id); }
+    }catch(e){}
+  }
+  if(!pick){ const top = ranked.slice(0,4); pick = top[Math.floor(Math.random()*top.length)].b; }
+  rxLast = pick.t; rxBusy = false;
+  const d = new Date(); const today = `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+  const symptom = [moods.join(", "), note?`"${note}"`:""].filter(Boolean).join(" · ");
+  out.innerHTML = `<div class="paper">
+    <div class="ph"><b>처 방 전</b><span>책 약국 · ${today}</span></div>
+    <div class="row"><em>환자</em><span>${esc(myName||"손님")} 님</span></div>
+    <div class="row"><em>증상</em><span>${esc(symptom)}</span></div>
+    ${ai?.diagnosis?`<div class="row"><em>진단</em><span><b>${esc(ai.diagnosis)}</b></span></div>`:""}
+    <div class="bk" style="--c:${pick.c}">${coverHTML(pick)}<div><div class="tag" style="color:${pick.c};margin:0 0 4px">${esc(pick.src)}</div><div class="ti">${esc(pick.t)}</div><div class="au2">${esc(pick.a)}${link(pick)}</div></div></div>
+    <div class="row"><em>처방 이유</em><span>${esc(ai?.why || pick.why+". 지금 상태에 딱 맞는 한 권이에요.")}</span></div>
+    ${friendRecs(pick.t).map(([n,t])=>`<div class="row"><em>친구 추천</em><span><b>${esc(n)}</b> "${esc(t)}"</span></div>`).join("")}
+    <div class="row"><em>복용법</em><span>${esc(ai?.dose || DOSE[rxSel.time])}</span></div>
+    <div class="row"><em>주의</em><span>${esc(ai?.warn || WARN[Math.floor(Math.random()*WARN.length)])}</span></div>
+    <div class="seal">Tr.<br>Olivia<br>약국</div>
+  </div>
+  <button class="chip" style="margin-top:12px" onclick="prescribe()">🔄 다른 책 처방받기</button>`;
+}
+renderRx();
+
 async function delFree(id){
   if(LIVE){ const {error}=await sb.from(FREE).delete().eq("id",id).eq("name",myName); if(error){ toast("삭제 실패"); return; } await reload(); }
   else { frees=frees.filter(f=>f.id!==id); saveLocal(); render(); }
@@ -358,18 +682,36 @@ function askName(change){
   m.innerHTML = `<div class="box"><h2>${change?"이름 바꾸기":"반가워요! 📚"}</h2><p>모임에서 부를 이름을 적어 주세요.<br>친구들 화면에 이 이름으로 보여요.</p>
     <input id="nmIn" maxlength="10" placeholder="예: 올리비아" value="${esc(myName)}"><button id="nmOk">시작하기</button></div>`;
   document.body.appendChild(m);
-  const go = ()=>{ const v=document.getElementById("nmIn").value.trim(); if(!v) return;
-    if(change && v!==myName && LIVE){ toast("이름을 바꾸면 새 이름으로 새로 기록돼요"); }
+  const go = async ()=>{ const v=document.getElementById("nmIn").value.trim(); if(!v) return;
+    if(change && myName && v!==myName){
+      if(members().includes(v)){ toast("이미 있는 이름이에요. 다른 이름으로 해 주세요"); return; }
+      if(!(await renameMe(myName,v))) return;
+    }
     myName=v; try{localStorage.setItem("bookclub_name_"+CLUB,v);}catch(e){} m.remove(); render(); };
   document.getElementById("nmOk").onclick=go;
   document.getElementById("nmIn").onkeydown=e=>{ if(e.key==="Enter") go(); };
   document.getElementById("nmIn").focus();
 }
+async function renameMe(from,to){
+  if(LIVE){
+    const res = await Promise.all([TABLE,FREE,REACT,CMT].map(t=>sb.from(t).update({name:to}).eq("club",CLUB).eq("name",from)));
+    if(res.some(x=>x.error)){ toast("이름 바꾸기 실패: 다시 시도해 주세요"); return false; }
+    await reload();
+  } else { [rows,frees,reacts,comments].forEach(a=>a.forEach(x=>{ if(x.name===from) x.name=to; })); saveLocal(); }
+  [rows,frees,reacts,comments].forEach(a=>a.forEach(x=>{ if(x.name===from) x.name=to; }));
+  // 반응·댓글 대상 주소(r:이름:책)도 새 이름으로
+  const fix = t => t.startsWith(`r:${from}:`) ? `r:${to}:`+t.slice(from.length+3) : t;
+  if(LIVE){
+    for(const [t,list] of [[REACT,reacts],[CMT,comments]]) for(const x of list.filter(x=>fix(x.target)!==x.target)){ await sb.from(t).update({target:fix(x.target)}).eq("id",x.id); }
+  }
+  reacts.forEach(x=>x.target=fix(x.target)); comments.forEach(x=>x.target=fix(x.target)); if(!LIVE) saveLocal();
+  toast("이름을 바꿨어요. 기록은 그대로예요 ✓"); return true;
+}
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["main","shelf","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
+  ["main","feed","shelf","rx","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
   if(b.dataset.tab==="friends" && LIVE) reload();
 });
 window.addEventListener("focus",()=>{ if(LIVE) reload(); });
