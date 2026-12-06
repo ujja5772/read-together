@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 함께 읽는 열두 달</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--line:#e6dccb;--ink:#2b2a27;--sub:#7a746a;--accent:#b5643c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,"Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;margin-bottom:20px}
+.year{font-family:serif;letter-spacing:8px;color:var(--accent);font-weight:700;font-size:18px}
+h1{font-family:"Noto Serif KR",serif;font-size:clamp(28px,6vw,42px);margin:6px 0 6px}
+.lead{color:var(--sub);font-size:15px}
+.me{margin-top:12px;font-size:14px;color:var(--sub)}
+.me b{color:var(--ink)}
+.me button{background:none;border:none;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
+.mode{display:inline-block;margin-top:8px;font-size:12px;background:#fde7c7;color:#8a5a20;padding:3px 10px;border-radius:12px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:18px 0 22px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:var(--card);padding:9px 16px;border-radius:22px;font:inherit;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.now{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.top{display:flex;gap:14px}
+.cover{flex:0 0 78px;height:112px;border-radius:4px 8px 8px 4px;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:9px 8px;font-size:11px;font-weight:700;line-height:1.3;word-break:keep-all;box-shadow:inset 6px 0 0 rgba(0,0,0,.15),0 3px 8px rgba(0,0,0,.15);overflow:hidden}
+.cover img{width:calc(100% + 16px);height:calc(100% + 18px);margin:-9px -8px;object-fit:cover}
+.cover .au{font-weight:400;opacity:.85;font-size:10px}
+.info{flex:1;min-width:0}
+.mon{font-family:serif;font-size:26px;font-weight:700;color:var(--c);line-height:1}
+.mon small{font-size:14px}
+.now-badge{font-size:11px;background:var(--c);color:#fff;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:middle;font-family:Pretendard,sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--c);margin:8px 0 3px}
+.ti{font-size:18px;font-weight:800;line-height:1.3;word-break:keep-all}
+.au2{font-size:13px;color:var(--sub);margin-top:2px}
+.au2 a{color:var(--sub);margin-left:6px;font-size:12px}
+.checks{display:flex;gap:6px}
+.chk{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.chk .bx{width:16px;height:16px;border:2px solid #b9ad97;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.chk.on{background:var(--c);border-color:var(--c);color:#fff}
+.chk.on .bx{border-color:#fff;background:#fff;color:var(--c)}
+.memo{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;background:#fff}
+.memo:focus{outline:none;border-color:var(--c)}
+.friends{border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{padding:3px 9px;border-radius:12px;background:#f0e9dc;color:var(--sub);font-size:12px}
+.dot.done{background:var(--c);color:#fff}
+.fm{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.fm div{background:#f8f3ea;border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.45}
+.fm b{margin-right:6px}
+.empty{color:#aaa296;font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1.5px solid var(--line);font-size:14px}
+th,td{padding:10px 6px;text-align:center;border-bottom:1px solid #eee5d6}
+th{background:#6b5a48;color:#fff;font-weight:600;font-size:13px}
+td.nm{text-align:left;padding-left:14px;font-weight:700;white-space:nowrap}
+.cell{width:22px;height:22px;border-radius:50%;margin:auto;background:#eee5d6;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.cell.s{background:#e9cfa8}.cell.f{background:#5f8a6a}
+.bar{height:8px;background:#eee5d6;border-radius:4px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tablewrap{overflow-x:auto}
+.legend{font-size:13px;color:var(--sub);margin:10px 4px;display:flex;gap:14px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .cell{margin:0;width:14px;height:14px}
+.note{text-align:center;color:var(--sub);font-size:14px;margin:0 0 16px}
+.toolbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.toolbar button{background:none;border:1.5px solid var(--line);border-radius:18px;padding:6px 12px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;background:var(--card)}
+.modal{position:fixed;inset:0;background:rgba(43,42,39,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.box{background:var(--card);border-radius:18px;padding:26px 22px;max-width:360px;width:100%;text-align:center}
+.box h2{font-size:20px;margin-bottom:6px}
+.box p{font-size:14px;color:var(--sub);margin-bottom:14px}
+.box input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;text-align:center;margin-bottom:12px}
+.box button{width:100%;border:none;background:var(--ink);color:#fff;border-radius:10px;padding:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:30px}
+/* 내 책장 */
+.shelfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.shelfbar select{font:inherit;font-size:15px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.stat{font-size:14px;color:var(--sub)}.stat b{color:var(--ink)}
+.case{background:#efe3cf;border:10px solid #8b6a4a;border-radius:10px;padding:0 10px;min-height:160px;
+  display:flex;flex-wrap:wrap;align-content:flex-start;
+  background-image:linear-gradient(transparent 136px,#a5825f 136px,#8b6a4a 150px);background-size:100% 150px}
+.slot{height:150px;padding-bottom:14px;display:flex;align-items:flex-end;margin-right:2px}
+.spine{width:38px;border-radius:3px 3px 1px 1px;color:#fff;writing-mode:vertical-rl;font-size:12px;font-weight:700;padding:8px 0;
+  display:flex;align-items:center;justify-content:flex-start;overflow:hidden;cursor:pointer;white-space:nowrap;
+  box-shadow:inset -4px 0 0 rgba(0,0,0,.15),inset 0 6px 0 rgba(255,255,255,.18);transition:transform .15s}
+.spine:hover{transform:translateY(-6px)}
+.spine.free{background-image:repeating-linear-gradient(0deg,transparent 0 18px,rgba(255,255,255,.18) 18px 20px)}
+.itm{width:84px;height:84px;display:flex;align-items:flex-end;justify-content:center;font-size:44px;line-height:1;margin:0 4px}
+.itm img{max-width:84px;max-height:84px}
+.emptyshelf{width:100%;height:136px;display:flex;align-items:center;justify-content:center;color:#9a8466;font-size:14px}
+.next{margin:10px 2px 22px;font-size:14px;color:var(--sub)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h3{font-size:16px;margin-bottom:12px}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:520px}
+.st{aspect-ratio:1;border:none;background-image:url('img/stamp_empty.png');border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#b5a88f;font-weight:700;position:relative;background-size:contain;background-position:center;background-repeat:no-repeat}
+.st.on{border:3px solid #c0392b;color:#c0392b;transform:rotate(-12deg);background-color:#fff5f2}
+.st.on.img{border:none;background-color:transparent;color:transparent}
+.addform{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.addform input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+.addform .wide{grid-column:1/-1}
+.addform button{grid-column:1/-1;border:none;background:var(--ink);color:#fff;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+.pop h2{font-size:19px;margin:6px 0 4px;word-break:keep-all}
+.pop .pm{background:#f8f3ea;border-radius:10px;padding:10px;font-size:14px;margin:12px 0;text-align:left;line-height:1.5}
+.pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="year">2027</div>
+    <h1>함께 읽는 열두 달</h1>
+    <div class="lead">한 달에 한 권 · 다 못 읽어도 모임엔 참여하기</div>
+    <div class="me" id="me"></div>
+    <div id="modeBadge"></div>
+  </header>
+
+  <div class="tabs">
+    <button data-tab="main" class="on">📚 12권</button>
+    <button data-tab="shelf">🗂️ 내 책장</button>
+    <button data-tab="friends">👭 친구들 진행</button>
+    <button data-tab="bonus">✨ 보너스 책</button>
+  </div>
+
+  <section id="tab-main"><div class="grid" id="mainGrid"></div></section>
+  <section id="tab-shelf" hidden>
+    <div class="shelfbar">
+      <select id="ownerSel" onchange="shelfOwner=this.value;renderShelf()"></select>
+      <div class="stat" id="shelfStat"></div>
+    </div>
+    <div class="case" id="case"></div>
+    <div class="next" id="nextItem"></div>
+    <div class="panel"><h3>🎟️ 모임 참여 도장</h3><div class="stamps" id="stamps"></div></div>
+    <div class="panel" id="addPanel"><h3>📖 따로 읽은 책 꽂기</h3>
+      <div class="addform">
+        <input id="fTitle" maxlength="40" placeholder="책 제목">
+        <input id="fAuthor" maxlength="20" placeholder="저자">
+        <input id="fMemo" class="wide" maxlength="80" placeholder="한 줄 소감 (80자)">
+        <button onclick="addFree()">책장에 꽂기</button>
+      </div>
+    </div>
+  </section>
+  <section id="tab-friends" hidden>
+    <div class="toolbar"><button onclick="reload()">↻ 새로고침</button></div>
+    <div class="tablewrap"><table id="fTable"></table></div>
+    <div class="legend"><span><i class="cell s"></i>읽는 중</span><span><i class="cell f"></i>다 읽음</span><span>✓ 모임 참여</span></div>
+  </section>
+  <section id="tab-bonus" hidden>
+    <p class="note">12권을 다 읽고 더 읽고 싶을 때 골라 읽어요.</p>
+    <div class="grid" id="bonusGrid"></div>
+  </section>
+
+  <footer>made by Tr. Olivia</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 설정: Supabase 주소와 키를 넣으면 친구들과 함께 쓰기 모드로 바뀝니다 ===== */
+const SUPABASE_URL = "https://kpjbzvcvbhuakevhyruz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Q7JPoZ0VkRx4-2t1pj8Hpg_ibbRnrpM";   // 공개용 키(웹에 넣어도 되는 키)
+const CLUB = "olivia-2027";     // 모임 이름(영문). 다른 모임을 만들 땐 이것만 바꾸기
+
+/* ===== 책 목록: cover에 표지 이미지 주소를 넣으면 표지가 사진으로 바뀝니다 ===== */
+const BOOKS = [
+  {id:"m01",m:1, tag:"한국 소설",  t:"작별하지 않는다",          a:"한강",          c:"#4a6b8a", cover:""},
+  {id:"m02",m:2, tag:"습관·계획",  t:"아주 작은 습관의 힘",      a:"제임스 클리어", c:"#c0793f", cover:""},
+  {id:"m03",m:3, tag:"동화",       t:"긴긴밤",                   a:"루리",          c:"#6a5a9a", cover:""},
+  {id:"m04",m:4, tag:"심리",       t:"콰이어트",                 a:"수전 케인",     c:"#5f8a6a", cover:""},
+  {id:"m05",m:5, tag:"과학 에세이",t:"물고기는 존재하지 않는다", a:"룰루 밀러",     c:"#3f8a95", cover:""},
+  {id:"m06",m:6, tag:"역사",       t:"역사의 쓸모",              a:"최태성",        c:"#9a5a4a", cover:""},
+  {id:"m07",m:7, tag:"돈·경제",    t:"돈의 심리학",              a:"모건 하우절",   c:"#8a7a3a", cover:""},
+  {id:"m08",m:8, tag:"장편 소설",  t:"파친코",                   a:"이민진",        c:"#b5643c", cover:""},
+  {id:"m09",m:9, tag:"교육·아이",  t:"불안 세대",                a:"조너선 하이트", c:"#4a7aa0", cover:""},
+  {id:"m10",m:10,tag:"철학",       t:"마흔에 읽는 쇼펜하우어",   a:"강용수",        c:"#7a5a7a", cover:""},
+  {id:"m11",m:11,tag:"건강·몸",    t:"우리는 왜 잠을 자야 할까", a:"매슈 워커",     c:"#4f8a7f", cover:""},
+  {id:"m12",m:12,tag:"짧은 소설",  t:"이처럼 사소한 것들",       a:"클레어 키건",   c:"#a04a4a", cover:""},
+];
+const BONUS = [
+  {id:"b01",tag:"한국 소설",  t:"시선으로부터,",   a:"정세랑",       c:"#4a6b8a", pair:"1월 책이 좋았다면", cover:""},
+  {id:"b02",tag:"청소년 소설",t:"아몬드",          a:"손원평",       c:"#6a5a9a", pair:"3월 책이 좋았다면", cover:""},
+  {id:"b03",tag:"에세이",     t:"여행의 이유",     a:"김영하",       c:"#7a8a5a", pair:"가볍게 읽고 싶다면", cover:""},
+  {id:"b04",tag:"과학 고전",  t:"코스모스",        a:"칼 세이건",    c:"#3f8a95", pair:"5월 책이 좋았다면", cover:""},
+  {id:"b05",tag:"인류사",     t:"사피엔스",        a:"유발 하라리",  c:"#9a5a4a", pair:"6월 책이 좋았다면", cover:""},
+  {id:"b06",tag:"사회·기술",  t:"도둑맞은 집중력",a:"요한 하리",    c:"#4a7aa0", pair:"9월 책이 좋았다면", cover:""},
+];
+
+/* ===== 저장소 ===== */
+const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+const sb = LIVE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const TABLE = "bookclub_2027";
+let rows = [];       // {name,item,started,finished,attended,memo}
+let myName = "";
+try { myName = localStorage.getItem("bookclub_name_"+CLUB) || ""; } catch(e){}
+
+const FREE = "bookclub_2027_free";
+let frees = [];      // {id,name,title,author,memo}
+let shelfOwner = "";
+
+function local(k){ try{ return JSON.parse(localStorage.getItem(k+CLUB)||"[]"); }catch(e){ return []; } }
+function saveLocal(){ try{ localStorage.setItem("bookclub_rows_"+CLUB, JSON.stringify(rows)); localStorage.setItem("bookclub_free_"+CLUB, JSON.stringify(frees)); }catch(e){} }
+
+async function reload(){
+  if(LIVE){
+    const [a,b] = await Promise.all([
+      sb.from(TABLE).select("name,item,started,finished,attended,memo").eq("club",CLUB),
+      sb.from(FREE).select("id,name,title,author,memo").eq("club",CLUB).order("id")
+    ]);
+    if(a.error||b.error){ toast("불러오기 실패: 인터넷 연결을 확인해 주세요"); return; }
+    rows = a.data||[]; frees = b.data||[];
+  } else { rows = local("bookclub_rows_"); frees = local("bookclub_free_"); }
+  render();
+}
+function get(name,item){ return rows.find(r=>r.name===name && r.item===item); }
+async function save(item, patch){
+  let r = get(myName,item);
+  if(!r){ r={name:myName,item,started:false,finished:false,attended:false,memo:""}; rows.push(r); }
+  Object.assign(r,patch);
+  if(patch.finished) r.started = true;
+  if(LIVE){
+    const {error} = await sb.from(TABLE).upsert({club:CLUB,...r,updated_at:new Date().toISOString()});
+    if(error){ toast("저장 실패: 다시 시도해 주세요"); return; }
+  } else saveLocal();
+  render();
+}
+
+/* ===== 화면 ===== */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function nowMonth(){ const d=new Date(); return d.getFullYear()<2027?1:(d.getFullYear()>2027?0:d.getMonth()+1); }
+function members(){ const s=new Set([...rows.map(r=>r.name),...frees.map(f=>f.name)]); if(myName) s.add(myName); return [...s].sort((a,b)=>a===myName?-1:b===myName?1:a.localeCompare(b,"ko")); }
+function coverHTML(b){
+  return `<div class="cover">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:`<span>${esc(b.t)}</span><span class="au">${esc(b.a)}</span>`}</div>`;
+}
+function link(b){ return `<a href="https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encodeURIComponent(b.t+" "+b.a)}" target="_blank" rel="noopener">책 정보 ↗</a>`; }
+
+function card(b, bonus){
+  const r = get(myName,b.id)||{};
+  const others = members().filter(n=>n!==myName);
+  const done = members().filter(n=>get(n,b.id)?.finished);
+  const memos = members().map(n=>[n,get(n,b.id)?.memo]).filter(x=>x[1] && x[0]!==myName);
+  const now = !bonus && b.m===nowMonth();
+  const btn = (k,label)=>`<button class="chk ${r[k]?"on":""}" onclick="save('${b.id}',{${k}:${!r[k]}})"><span class="bx">${r[k]?"✓":""}</span>${label}</button>`;
+  return `<div class="card ${now?"now":""}" style="--c:${b.c}">
+    <div class="top">${coverHTML(b)}
+      <div class="info">
+        ${bonus?`<div class="tag" style="margin-top:0">${esc(b.pair)}</div>`:`<div class="mon">${b.m}<small>월</small>${now?'<span class="now-badge">이번 달</span>':""}</div><div class="tag">${esc(b.tag)}</div>`}
+        <div class="ti">${esc(b.t)}</div>
+        <div class="au2">${esc(b.a)}${bonus?` · ${esc(b.tag)}`:""}${link(b)}</div>
+      </div>
+    </div>
+    <div class="checks">${btn("started","읽기 시작")}${btn("finished","다 읽음")}${bonus?"":btn("attended","모임 참여")}</div>
+    <input class="memo" maxlength="80" placeholder="한 줄 소감 (80자)" value="${esc(r.memo)}" onchange="save('${b.id}',{memo:this.value.trim()})">
+    ${others.length||!LIVE?`<div class="friends">
+      <div class="dots">${done.length?done.map(n=>`<span class="dot done">${esc(n)} ✓</span>`).join(""):'<span class="empty">아직 다 읽은 사람이 없어요</span>'}</div>
+      ${memos.length?`<div class="fm">${memos.map(([n,m])=>`<div><b>${esc(n)}</b>${esc(m)}</div>`).join("")}</div>`:""}
+    </div>`:""}
+  </div>`;
+}
+
+function render(){
+  document.getElementById("me").innerHTML = myName ? `<b>${esc(myName)}</b> 님으로 기록 중 · <button onclick="askName(true)">이름 바꾸기</button>` : "";
+  document.getElementById("modeBadge").innerHTML = LIVE ? "" : '<span class="mode">미리보기 모드 · 이 기기에만 저장돼요</span>';
+  document.getElementById("mainGrid").innerHTML = BOOKS.map(b=>card(b,false)).join("");
+  document.getElementById("bonusGrid").innerHTML = BONUS.map(b=>card(b,true)).join("");
+  const ms = members();
+  document.getElementById("fTable").innerHTML =
+    `<tr><th>이름</th>${BOOKS.map(b=>`<th>${b.m}월</th>`).join("")}<th>완독</th></tr>` +
+    (ms.length?ms.map(n=>{
+      const cnt = BOOKS.filter(b=>get(n,b.id)?.finished).length;
+      const bonus = BONUS.filter(b=>get(n,b.id)?.finished).length;
+      return `<tr><td class="nm">${esc(n)}</td>${BOOKS.map(b=>{const r=get(n,b.id)||{};return `<td><div class="cell ${r.finished?"f":r.started?"s":""}">${r.attended?"✓":""}</div></td>`}).join("")}
+      <td><b>${cnt}</b>/12${bonus?` <span style="color:var(--accent)">+${bonus}</span>`:""}<div class="bar"><i style="width:${cnt/12*100}%"></i></div></td></tr>`;
+    }).join(""):`<tr><td colspan="14" class="empty">아직 기록이 없어요</td></tr>`);
+  renderShelf();
+}
+
+/* ===== 내 책장 ===== */
+// 그림 파일을 img 폴더에 넣으면 이모지 대신 그림이 나와요 (없으면 이모지)
+const ITEMS = [
+  {f:"item01.png",e:"🪴",n:"화분"},{f:"item02.png",e:"🐈",n:"고양이"},{f:"item03.png",e:"💡",n:"스탠드"},
+  {f:"item04.png",e:"🕯️",n:"캔들"},{f:"item05.png",e:"☕",n:"머그컵"},{f:"item06.png",e:"🖼️",n:"액자"},
+  {f:"item07.png",e:"🧸",n:"곰인형"},{f:"item08.png",e:"🌙",n:"무드등"},{f:"item09.png",e:"📚",n:"작은 책더미"},
+];
+const TROPHY = {f:"item10.png",e:"🏆",n:"12권 완독 트로피"};
+const EVERY = 3;   // 몇 권마다 아이템이 생길지
+const pic = (it,cls) => `<img src="img/${it.f}" alt="${esc(it.n)}" title="${esc(it.n)}" onerror="this.replaceWith(document.createTextNode('${it.e}'))">`;
+const PALETTE = ["#4a6b8a","#c0793f","#6a5a9a","#5f8a6a","#3f8a95","#9a5a4a","#8a7a3a","#b5643c","#4a7aa0","#7a5a7a","#4f8a7f","#a04a4a"];
+const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+
+function shelfBooks(n){
+  const list = [];
+  BOOKS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"club",b,memo:r.memo}); });
+  BONUS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"bonus",b,memo:r.memo}); });
+  frees.filter(f=>f.name===n).forEach(f=>list.push({k:"free",b:{t:f.title,a:f.author,c:PALETTE[hash(f.title)%12],tag:"따로 읽은 책"},memo:f.memo,id:f.id}));
+  return list;
+}
+let shelfList = [];
+function renderShelf(){
+  const ms = members();
+  if(!shelfOwner || !ms.includes(shelfOwner)) shelfOwner = myName || ms[0] || "";
+  const sel = document.getElementById("ownerSel");
+  sel.innerHTML = ms.map(n=>`<option value="${esc(n)}" ${n===shelfOwner?"selected":""}>${n===myName?"🙋 내 책장":"👀 "+esc(n)+"의 책장"}</option>`).join("");
+  shelfList = shelfBooks(shelfOwner);
+  const clubDone = BOOKS.filter(b=>get(shelfOwner,b.id)?.finished).length;
+  const total = shelfList.length;
+  let html = "", itemNo = 0;
+  shelfList.forEach((x,i)=>{
+    const h = 92 + hash(x.b.t)%36;
+    html += `<div class="slot"><div class="spine ${x.k==="free"?"free":""}" style="background-color:${x.b.c};height:${h}px" onclick="openBook(${i})" title="${esc(x.b.t)}">${esc(x.b.t)}</div></div>`;
+    if((i+1)%EVERY===0 && itemNo<ITEMS.length){ html += `<div class="slot"><div class="itm">${pic(ITEMS[itemNo])}</div></div>`; itemNo++; }
+  });
+  if(clubDone===12) html += `<div class="slot"><div class="itm">${pic(TROPHY)}</div></div>`;
+  document.getElementById("case").innerHTML = html || `<div class="emptyshelf">책을 다 읽으면 여기에 한 권씩 꽂혀요 📚</div>`;
+  document.getElementById("shelfStat").innerHTML = `꽂힌 책 <b>${total}</b>권 · 아이템 <b>${itemNo+(clubDone===12?1:0)}</b>개`;
+  const left = EVERY - total%EVERY;
+  document.getElementById("nextItem").textContent = itemNo<ITEMS.length
+    ? `✨ ${left}권 더 읽으면 '${ITEMS[itemNo].n}'이(가) 책장에 생겨요` + (clubDone<12?` · 모임 책 12권을 다 읽으면 🏆 트로피!`:"")
+    : (clubDone<12?"모임 책 12권을 다 읽으면 🏆 트로피가 생겨요!":"🎉 모든 아이템을 모았어요!");
+  const att = BOOKS.map(b=>!!get(shelfOwner,b.id)?.attended);
+  document.getElementById("stamps").innerHTML = BOOKS.map((b,i)=> att[i]
+    ? `<div class="st on img" style="background-image:url('img/stamp.png')" title="${b.m}월 참여"><span class="sfb">${b.m}월</span></div>`
+    : `<div class="st">${b.m}월</div>`).join("");
+  // 도장 그림이 없으면 빨간 도장 모양으로
+  const test = new Image(); test.onerror=()=>document.querySelectorAll(".st.on").forEach(s=>{s.classList.remove("img");s.style.backgroundImage="";}); test.src="img/stamp.png";
+  document.getElementById("addPanel").hidden = shelfOwner!==myName;
+}
+function openBook(i){
+  const x = shelfList[i]; const mine = shelfOwner===myName;
+  const m = document.createElement("div"); m.className="modal"; m.onclick=e=>{ if(e.target===m) m.remove(); };
+  m.innerHTML = `<div class="box pop"><div class="tag" style="color:${x.b.c}">${esc(x.k==="club"?x.b.m+"월 모임 책":x.k==="bonus"?"보너스 책":"따로 읽은 책")}</div>
+    <h2>${esc(x.b.t)}</h2><div class="au2">${esc(x.b.a)}</div>
+    <div class="pm">${x.memo?esc(x.memo):'<span class="empty">소감이 아직 없어요</span>'}</div>
+    <button onclick="this.closest('.modal').remove()">닫기</button>
+    ${x.k==="free"&&mine?`<button class="del" onclick="delFree(${x.id});this.closest('.modal').remove()">책장에서 빼기</button>`:""}</div>`;
+  document.body.appendChild(m);
+}
+async function addFree(){
+  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim();
+  if(!t){ toast("책 제목을 적어 주세요"); return; }
+  if(LIVE){
+    const {error} = await sb.from(FREE).insert({club:CLUB,name:myName,title:t,author:a,memo:mm});
+    if(error){ toast("저장 실패: 다시 시도해 주세요"); return; }
+    await reload();
+  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm}); saveLocal(); render(); }
+  ["fTitle","fAuthor","fMemo"].forEach(id=>document.getElementById(id).value="");
+  toast("📚 책장에 꽂았어요!");
+}
+async function delFree(id){
+  if(LIVE){ const {error}=await sb.from(FREE).delete().eq("id",id).eq("name",myName); if(error){ toast("삭제 실패"); return; } await reload(); }
+  else { frees=frees.filter(f=>f.id!==id); saveLocal(); render(); }
+}
+
+function askName(change){
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<div class="box"><h2>${change?"이름 바꾸기":"반가워요! 📚"}</h2><p>모임에서 부를 이름을 적어 주세요.<br>친구들 화면에 이 이름으로 보여요.</p>
+    <input id="nmIn" maxlength="10" placeholder="예: 올리비아" value="${esc(myName)}"><button id="nmOk">시작하기</button></div>`;
+  document.body.appendChild(m);
+  const go = ()=>{ const v=document.getElementById("nmIn").value.trim(); if(!v) return;
+    if(change && v!==myName && LIVE){ toast("이름을 바꾸면 새 이름으로 새로 기록돼요"); }
+    myName=v; try{localStorage.setItem("bookclub_name_"+CLUB,v);}catch(e){} m.remove(); render(); };
+  document.getElementById("nmOk").onclick=go;
+  document.getElementById("nmIn").onkeydown=e=>{ if(e.key==="Enter") go(); };
+  document.getElementById("nmIn").focus();
+}
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["main","shelf","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
+  if(b.dataset.tab==="friends" && LIVE) reload();
+});
+window.addEventListener("focus",()=>{ if(LIVE) reload(); });
+
+reload();
+if(!myName) askName(false);
+</script>
+</body>
+</html>
