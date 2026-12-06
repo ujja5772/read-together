@@ -162,6 +162,16 @@ label.pv input{width:18px;height:18px}
 .atable .abtn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer;margin:2px}
 .atable .abtn.red{color:#a04a4a;border-color:#e2c3c3}
 .lock{color:#a04a4a;font-weight:700}
+.box.wide input.memo{text-align:left}
+@media (max-width:600px){
+  .wrap{padding:20px 12px 50px}
+  .tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:14px -12px 18px;padding:0 12px 4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;padding:8px 13px;font-size:14px}
+  .grid{grid-template-columns:1fr}
+  .post{padding:13px}
+  .reacts button{padding:4px 8px}
+}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -226,7 +236,7 @@ label.pv input{width:18px;height:18px}
   <section id="tab-friends" hidden>
     <div class="toolbar"><button onclick="reload()">↻ 새로고침</button></div>
     <div class="tablewrap"><table id="fTable"></table></div>
-    <div class="legend"><span><i class="cell s"></i>읽는 중</span><span><i class="cell f"></i>다 읽음</span><span>칸에 마우스를 올리면 날짜가 보여요</span></div>
+    <div class="legend"><span><i class="cell s"></i>읽는 중</span><span><i class="cell f"></i>다 읽음</span><span>PC에서는 칸에 마우스를 올리면 날짜가 보여요</span></div>
   </section>
   <section id="tab-bonus" hidden>
     <p class="note">12권을 다 읽고 더 읽고 싶을 때 골라 읽어요.</p>
