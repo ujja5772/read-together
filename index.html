@@ -202,6 +202,21 @@ label.pv input{width:18px;height:18px}
 .home{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
 .home .hh{font-size:16px;margin-bottom:10px}.home .hh span{font-size:13px;color:var(--sub);margin-left:6px}
 .case.mini{min-height:150px;border-width:8px}
+.sech{margin:24px 0 10px}.sech small{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px}
+.gnum{font-size:15px;color:var(--sub)}.gnum b{font-size:30px;color:var(--ink)}.gnum span{margin-left:8px;color:var(--accent);font-weight:700}
+.bar.big{height:12px;border-radius:6px;margin:6px 0 8px}
+.gsub{font-size:13px;color:var(--sub);margin:4px 0 10px}
+.stamps.goal{grid-template-columns:repeat(auto-fill,minmax(42px,1fr));max-width:none}
+.lsec{margin-top:10px}.lh{font-size:14px;font-weight:800;margin-bottom:6px}.lh span{color:var(--sub);font-weight:400}
+.li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px dashed var(--line)}
+.lc{width:8px;height:34px;border-radius:3px;background:var(--c);flex:0 0 8px}
+.lt{flex:1;min-width:0;cursor:pointer}.lt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lt small{font-size:12px;color:var(--sub)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
+.seg button{border:none;background:#fff;padding:6px 8px;font-size:15px;cursor:pointer;opacity:.45}
+.seg button.on{background:color-mix(in srgb,var(--c) 18%,#fff);opacity:1}
+.lstat{font-size:12px;color:var(--sub);white-space:nowrap}
+.addform select{border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;background:#fff;min-width:0}
+.box.wide select.memo{text-align:left}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -219,7 +234,7 @@ label.pv input{width:18px;height:18px}
   <div class="tabs">
     <button data-tab="main" class="on">📚 12권</button>
     <button data-tab="feed">💬 소감 나눔</button>
-    <button data-tab="shelf">🗂️ 내 책장</button>
+    <button data-tab="shelf">📋 나의 목록</button>
     <button data-tab="explore">🌏 둘러보기</button>
     <button data-tab="rx">💊 책 처방전</button>
     <button data-tab="friends">👭 친구들 진행</button>
@@ -237,25 +252,24 @@ label.pv input{width:18px;height:18px}
       <select id="ownerSel" onchange="shelfOwner=this.value;renderShelf()"></select>
       <div class="stat" id="shelfStat"></div>
     </div>
-    <div class="case" id="case"></div>
-    <div class="next" id="nextItem"></div>
-    <div class="panel"><h3>🎟️ 이달의 책 완독 도장</h3><div class="stamps" id="stamps"></div></div>
-    <div class="panel" id="addPanel"><h3>📖 따로 읽은 책 꽂기</h3>
+    <div class="panel" id="goalPanel"></div>
+    <div class="panel" id="listPanel"></div>
+    <div class="panel" id="addPanel"><h3>➕ 나만의 목록에 책 담기</h3>
       <div class="addform">
         <div class="bsearch wide"><input id="fSearch" placeholder="🔍 책 제목으로 검색하면 자동으로 채워져요" onkeydown="if(event.key==='Enter'&&!event.isComposing)searchBooks()"><button onclick="searchBooks()">검색</button></div>
         <div id="fResults" class="wide"></div>
         <input id="fTitle" maxlength="40" placeholder="책 제목">
         <input id="fAuthor" maxlength="20" placeholder="저자">
         <input id="fLink" class="wide" maxlength="300" placeholder="🔗 알라딘·교보문고 책 링크 붙여넣기 (선택)">
-        <textarea id="fQuote" class="wide" rows="2" maxlength="500" placeholder="기억에 남는 구절 (선택)"></textarea>
-        <input id="fRec" class="wide" maxlength="200" placeholder="🙌 이런 사람에게 추천해요 (선택)">
-        <textarea id="fMemo" class="wide" rows="4" maxlength="2000" placeholder="소감 (길게 써도 돼요)"></textarea>
-        <div class="wide" id="fVisWrap"></div>
-        <label class="pv wide"><input type="checkbox" id="fPub" onchange="if(this.checked)document.getElementById('fPriv').checked=false"> 🌏 전체 공개 <span>다른 모임 사람도 ‘둘러보기’에서 볼 수 있어요</span></label>
-        <label class="pv wide" style="margin-top:0"><input type="checkbox" id="fPriv" onchange="if(this.checked)document.getElementById('fPub').checked=false"> 🔒 나만 보기 <span>소감·구절·추천사 비공개 (책 제목은 책장에 보여요)</span></label>
-        <button onclick="addFree()">책장에 꽂기</button>
+        <select id="fStatus"><option value="plan">📌 읽을 예정</option><option value="reading">📖 읽는 중</option><option value="done">✅ 다 읽음</option></select>
+        <select id="fMonth"></select>
+        <button onclick="addList()">목록에 담기</button>
       </div>
     </div>
+    <h3 class="sech">🗂️ 책장 <small>다 읽은 책이 꽂혀요</small></h3>
+    <div class="case" id="case"></div>
+    <div class="next" id="nextItem"></div>
+    <div class="panel"><h3>🎟️ 함께 읽기 완독 도장</h3><div class="stamps" id="stamps"></div></div>
   </section>
   <section id="tab-rx" hidden>
     <div class="rx">
@@ -342,7 +356,7 @@ async function rpc(fn, args){
 }
 
 const FREE = "bookclub_2027_free", REACT = "bookclub_2027_react", CMT = "bookclub_2027_comment";
-let frees = [], reacts = [], comments = [], joined = [];
+let frees = [], reacts = [], comments = [], joined = [], goals = {};
 let shelfOwner = "", feedBook = "";
 
 function local(k){ try{ return JSON.parse(localStorage.getItem(k+CLUB)||"[]"); }catch(e){ return []; } }
@@ -358,9 +372,9 @@ async function reload(){
       if(error||!data) return;
     }
     rows=data.rows; frees=data.frees; reacts=data.reacts; comments=data.comments; joined=data.members||[];
-    myGroups=data.mygroups||[]; groupInfo=data.group; inGroup=data.in_group;
+    myGroups=data.mygroups||[]; groupInfo=data.group; inGroup=data.in_group; goals=data.goals||{};
     if(inGroup){ try{ localStorage.setItem("bookclub_group_"+CLUB,curGroup); }catch(e){} }
-  } else { rows=local("bookclub_rows_"); frees=local("bookclub_free_"); reacts=local("bookclub_react_"); comments=local("bookclub_cmt_"); }
+  } else { rows=local("bookclub_rows_"); frees=local("bookclub_free_"); reacts=local("bookclub_react_"); comments=local("bookclub_cmt_"); try{ goals=JSON.parse(localStorage.getItem("bookclub_goals_"+CLUB)||"{}"); }catch(e){} }
   render();
 }
 function get(name,item){ return rows.find(r=>r.name===name && r.item===item); }
@@ -572,13 +586,13 @@ function render(){
   document.getElementById("bonusGrid").innerHTML = BONUS.map(b=>card(b,true)).join("");
   const ms = members();
   document.getElementById("fTable").innerHTML =
-    `<tr><th>이름</th>${BOOKS.map(b=>`<th>${b.m}월</th>`).join("")}<th>완독</th></tr>` +
+    `<tr><th>이름</th>${BOOKS.map(b=>`<th>${b.m}월</th>`).join("")}<th>함께 완독</th><th>목표</th></tr>` +
     (ms.length?ms.map(n=>{
       const cnt = BOOKS.filter(b=>get(n,b.id)?.finished).length;
       const bonus = BONUS.filter(b=>get(n,b.id)?.finished).length;
       return `<tr><td class="nm">${esc(n)}</td>${BOOKS.map(b=>{const r=get(n,b.id)||{};return `<td title="${r.started_on?"시작 "+fmt(r.started_on):""}${r.finished_on?" · 완독 "+fmt(r.finished_on):""}"><div class="cell ${r.finished?"f":r.started?"s":""}"></div></td>`}).join("")}
-      <td><b>${cnt}</b>/12${bonus?` <span style="color:var(--accent)">+${bonus}</span>`:""}<div class="bar"><i style="width:${cnt/12*100}%"></i></div></td></tr>`;
-    }).join(""):`<tr><td colspan="14" class="empty">아직 기록이 없어요</td></tr>`);
+      <td><b>${cnt}</b>/12${bonus?` <span style="color:var(--accent)">+${bonus}</span>`:""}<div class="bar"><i style="width:${cnt/12*100}%"></i></div></td><td>${(st=>`<b>${st.done}</b>/${st.goal}`)(myStats(n))}</td></tr>`;
+    }).join(""):`<tr><td colspan="15" class="empty">아직 기록이 없어요</td></tr>`);
   renderShelf();
   renderFeed();
 }
@@ -596,19 +610,31 @@ const pic = (it,cls) => `<img src="img/${it.f}" alt="${esc(it.n)}" title="${esc(
 const PALETTE = ["#4a6b8a","#c0793f","#6a5a9a","#5f8a6a","#3f8a95","#9a5a4a","#8a7a3a","#b5643c","#4a7aa0","#7a5a7a","#4f8a7f","#a04a4a"];
 const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 
+const isDone = f => (f.status||"done")==="done";
+function myStats(n){
+  const g = goals[n] || {goal:12, include_club:true};
+  const listDone = frees.filter(f=>f.name===n && isDone(f)).length;
+  const clubDone = [...BOOKS,...BONUS].filter(b=>get(n,b.id)?.finished).length;
+  return {goal:g.goal, inc:g.include_club!==false, listDone, clubDone, done: listDone + (g.include_club!==false ? clubDone : 0),
+    reading: frees.filter(f=>f.name===n && f.status==="reading").length, plan: frees.filter(f=>f.name===n && f.status==="plan").length};
+}
 function shelfBooks(n){
   const list = [];
   BOOKS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"club",b,memo:r.memo,quote:r.quote,rec:r.recommend,f:r.finished_on}); });
   BONUS.forEach(b=>{ const r=get(n,b.id); if(r?.finished) list.push({k:"bonus",b,memo:r.memo,quote:r.quote,rec:r.recommend,f:r.finished_on}); });
-  frees.filter(f=>f.name===n).forEach(f=>list.push({k:"free",b:{t:f.title,a:f.author,url:freeUrl(f),c:PALETTE[hash(f.title)%12],tag:"따로 읽은 책"},memo:f.memo,quote:f.quote,rec:f.recommend,f:f.finished_on,id:f.id}));
+  frees.filter(f=>f.name===n && isDone(f)).forEach(f=>list.push({k:"free",b:{t:f.title,a:f.author,url:freeUrl(f),c:PALETTE[hash(f.title)%12],tag:"나만의 목록"},memo:f.memo,quote:f.quote,rec:f.recommend,f:f.finished_on,id:f.id}));
   return list;
 }
 let shelfList = [];
 function renderShelf(){
   const ms = members();
   if(!shelfOwner || !ms.includes(shelfOwner)) shelfOwner = myName || ms[0] || "";
+  const me = shelfOwner===myName;
   const sel = document.getElementById("ownerSel");
-  sel.innerHTML = ms.map(n=>`<option value="${esc(n)}" ${n===shelfOwner?"selected":""}>${n===myName?"🙋 내 책장":"👀 "+esc(n)+"의 책장"}</option>`).join("");
+  sel.innerHTML = ms.map(n=>`<option value="${esc(n)}" ${n===shelfOwner?"selected":""}>${n===myName?"🙋 내 목록·책장":"👀 "+esc(n)+"의 목록·책장"}</option>`).join("");
+  const fm = document.getElementById("fMonth"); if(fm && !fm.options.length) fm.innerHTML = `<option value="">📅 월 미정</option>`+[...Array(12)].map((_,i)=>`<option value="${i+1}">${i+1}월에 읽기</option>`).join("");
+  renderGoal(shelfOwner, me); renderList(shelfOwner, me);
+  document.getElementById("addPanel").hidden = !me;
   shelfList = shelfBooks(shelfOwner);
   const clubDone = BOOKS.filter(b=>get(shelfOwner,b.id)?.finished).length;
   const total = shelfList.length;
@@ -623,27 +649,123 @@ function renderShelf(){
   document.getElementById("shelfStat").innerHTML = `꽂힌 책 <b>${total}</b>권 · 아이템 <b>${itemNo+(clubDone===12?1:0)}</b>개`;
   const left = EVERY - total%EVERY;
   document.getElementById("nextItem").textContent = itemNo<ITEMS.length
-    ? `✨ ${left}권 더 읽으면 '${ITEMS[itemNo].n}'이(가) 책장에 생겨요` + (clubDone<12?` · 모임 책 12권을 다 읽으면 🏆 트로피!`:"")
-    : (clubDone<12?"모임 책 12권을 다 읽으면 🏆 트로피가 생겨요!":"🎉 모든 아이템을 모았어요!");
+    ? `✨ ${left}권 더 읽으면 '${ITEMS[itemNo].n}'이(가) 책장에 생겨요` + (clubDone<12?` · 함께 읽기 12권을 다 읽으면 🏆 트로피!`:"")
+    : (clubDone<12?"함께 읽기 12권을 다 읽으면 🏆 트로피가 생겨요!":"🎉 모든 아이템을 모았어요!");
   const att = BOOKS.map(b=>!!get(shelfOwner,b.id)?.finished);
   document.getElementById("stamps").innerHTML = BOOKS.map((b,i)=> att[i]
     ? `<div class="st on img" style="background-image:url('img/stamp.png')" title="${b.m}월 완독"><span class="sfb">${b.m}월</span></div>`
     : `<div class="st">${b.m}월</div>`).join("");
-  // 도장 그림이 없으면 빨간 도장 모양으로
   const test = new Image(); test.onerror=()=>document.querySelectorAll(".st.on").forEach(s=>{s.classList.remove("img");s.style.backgroundImage="";}); test.src="img/stamp.png";
-  document.getElementById("addPanel").hidden = shelfOwner!==myName;
-  const fw=document.getElementById("fVisWrap"); if(fw && fw.dataset.n!==String(myGroups.length)){ fw.innerHTML=visBox("fVis",[]); fw.dataset.n=myGroups.length; }
+}
+function renderGoal(n, me){
+  const st = myStats(n), pct = Math.min(100, Math.round(st.done/st.goal*100));
+  const cells = Math.min(st.goal, 60);
+  document.getElementById("goalPanel").innerHTML = `<div class="shelfbar" style="margin:0 0 8px"><h3 style="margin:0">🎯 ${me?"나의":esc(n)+" 님의"} 2027 목표</h3>${me?`<button class="chip" onclick="editGoal()">목표 바꾸기</button>`:""}</div>
+    <div class="gnum"><b>${st.done}</b> / ${st.goal}권 <span>${pct}%</span></div>
+    <div class="bar big"><i style="width:${pct}%"></i></div>
+    <div class="gsub">${st.inc?`함께 읽기 ${st.clubDone}권 + 나만의 목록 ${st.listDone}권`:`나만의 목록 ${st.listDone}권 (함께 읽기는 따로 세요)`} · 읽는 중 ${st.reading} · 읽을 예정 ${st.plan}</div>
+    <div class="stamps goal">${[...Array(cells)].map((_,i)=> i<st.done ? `<div class="st on img" style="background-image:url('img/stamp.png')" title="${i+1}권째"><span class="sfb">${i+1}</span></div>` : `<div class="st">${i+1}</div>`).join("")}</div>
+    ${st.done>st.goal?`<div class="gsub" style="color:var(--accent);font-weight:700">🎉 목표보다 ${st.done-st.goal}권 더 읽었어요!</div>`:""}`;
+}
+const STATUS = {plan:"📌 읽을 예정", reading:"📖 읽는 중", done:"✅ 다 읽음"};
+function renderList(n, me){
+  const mine = frees.filter(f=>f.name===n);
+  const sec = (k, title, arr) => arr.length ? `<div class="lsec"><div class="lh">${title} <span>${arr.length}</span></div>${arr.map(f=>listRow(f, me)).join("")}</div>` : "";
+  const byMonth = (a,b)=>(a.plan_month||13)-(b.plan_month||13);
+  document.getElementById("listPanel").innerHTML = `<h3>📋 ${me?"나만의":esc(n)+" 님의"} 목록</h3>` + (mine.length
+    ? sec("reading","📖 읽는 중", mine.filter(f=>f.status==="reading").sort(byMonth))
+      + sec("plan","📌 읽을 예정", mine.filter(f=>f.status==="plan").sort(byMonth))
+      + sec("done","✅ 다 읽음", mine.filter(f=>isDone(f)).sort((a,b)=>String(b.finished_on||"").localeCompare(String(a.finished_on||""))))
+    : `<div class="empty" style="padding:6px 0">${me?"아직 담은 책이 없어요. 아래에서 올해 읽고 싶은 책을 담아 보세요!":"아직 담은 책이 없어요."}</div>`);
+}
+function listRow(f, me){
+  const st = f.status||"done", c = PALETTE[hash(f.title)%12];
+  const meta = [f.author, f.plan_month?`${f.plan_month}월`:"", st==="reading"&&f.started_on?`${fmt(f.started_on)} 시작`:"", st==="done"&&f.finished_on?`완독 ${fmt(f.finished_on)}`:"", (f.memo||f.quote||f.recommend)?"💬 소감":""].filter(Boolean).join(" · ");
+  return `<div class="li" style="--c:${c}"><i class="lc"></i><div class="lt" onclick="openFree(${f.id})"><b>${esc(f.title)}</b><small>${esc(meta)}</small></div>
+    ${me?`<div class="seg">${["plan","reading","done"].map(k=>`<button class="${st===k?"on":""}" onclick="setStatus(${f.id},'${k}')" title="${STATUS[k]}">${STATUS[k].split(" ")[0]}</button>`).join("")}</div>`:`<span class="lstat">${STATUS[st]}</span>`}</div>`;
+}
+const freeById = id => frees.find(f=>f.id===id);
+async function updFree(f, patch){
+  const x = {...f, ...patch};
+  if(LIVE){
+    const r = await rpc("bc_list_update",{p_id:f.id,p_status:x.status||"done",p_month:x.plan_month||null,p_memo:x.memo||"",p_quote:x.quote||"",p_rec:x.recommend||"",
+      p_private:!!x.is_private,p_vis:x.vis||[],p_public:!!x.is_public&&!x.is_private,p_s:x.started_on||null,p_f:x.finished_on||null});
+    if(!r.ok) return false; await reload(); return true;
+  }
+  if(x.status==="plan"){ x.started_on=null; x.finished_on=null; }
+  if(x.status!=="plan" && !x.started_on) x.started_on=today();
+  if(x.status==="done" && !x.finished_on) x.finished_on=today();
+  if(x.status!=="done") x.finished_on=null;
+  Object.assign(f,x); saveLocal(); render(); return true;
+}
+async function setStatus(id, st){
+  const f = freeById(id); if(!f || (f.status||"done")===st) return;
+  const patch = {status:st}; if(st==="done") patch.finished_on = null; if(st==="plan") { patch.started_on=null; patch.finished_on=null; }
+  if(await updFree(f, patch)){
+    if(st==="done"){ toast("🎉 완독! 도장을 찍었어요"); setTimeout(()=>openFree(id, true), 400); }
+    else toast(STATUS[st]+"(으)로 바꿨어요");
+  }
+}
+function openFree(id, afterDone){
+  const f = freeById(id); if(!f) return;
+  const me = f.name===myName, c = PALETTE[hash(f.title)%12];
+  const m = document.createElement("div"); m.className="modal";
+  if(!me){
+    m.onclick=e=>{ if(e.target===m) m.remove(); };
+    m.innerHTML = `<div class="box pop"><div class="tag" style="color:${c}">${STATUS[f.status||"done"]}${f.plan_month?` · ${f.plan_month}월`:""}</div><h2>${esc(f.title)}</h2>
+      <div class="au2">${esc(f.author)} ${urlA(freeUrl(f))}</div>
+      ${f.recommend?`<div class="rec" style="--c:${c};margin-top:12px;text-align:left">🙌 <b>이런 분께 추천</b>${esc(f.recommend)}</div>`:""}
+      ${f.quote?`<div class="pq" style="--c:${c}">“${esc(f.quote)}”</div>`:""}
+      <div class="pm">${f.memo?esc(f.memo):'<span class="empty">소감이 아직 없어요</span>'}</div>
+      <button onclick="this.closest('.modal').remove()">닫기</button></div>`;
+    document.body.appendChild(m); return;
+  }
+  m.innerHTML = `<div class="box wide" style="--c:${c}">
+    <div class="tag" style="color:${c};margin:0">${afterDone?"🎉 완독 축하해요! 소감을 남겨 볼까요?":"📋 나만의 목록"}</div><h2 style="text-align:left">${esc(f.title)}</h2>
+    <div class="au2">${esc(f.author)} ${urlA(freeUrl(f))}</div>
+    <div class="dates"><div><label>상태</label><select id="lfS" class="memo">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===(f.status||"done")?"selected":""}>${v}</option>`).join("")}</select></div>
+      <div><label>읽을 달</label><select id="lfM" class="memo"><option value="">월 미정</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${f.plan_month===i+1?"selected":""}>${i+1}월</option>`).join("")}</select></div></div>
+    <div class="dates"><div><label>읽기 시작한 날</label><input type="date" id="rvS" value="${f.started_on||""}"></div><div><label>다 읽은 날</label><input type="date" id="rvF" value="${f.finished_on||""}"></div></div>
+    <label>📌 기억에 남는 구절 (선택)</label><textarea id="rvQ" rows="3" maxlength="500">${esc(f.quote)}</textarea>
+    <label>🙌 이런 사람에게 추천해요 (추천사)</label><input id="rvR" class="memo" maxlength="200" value="${esc(f.recommend)}">
+    <label>💭 소감</label><textarea id="rvM" rows="6" maxlength="2000">${esc(f.memo)}</textarea>
+    ${visBox("rvV", f.vis)}
+    <label class="pv"><input type="checkbox" id="rvPub" ${f.is_public?"checked":""} onchange="if(this.checked)document.getElementById('rvP').checked=false"> 🌏 전체 공개 <span>다른 모임 사람도 ‘둘러보기’에서 볼 수 있어요</span></label>
+    <label class="pv" style="margin-top:6px"><input type="checkbox" id="rvP" ${f.is_private?"checked":""} onchange="if(this.checked)document.getElementById('rvPub').checked=false"> 🔒 나만 보기 <span>소감·구절·추천사 비공개</span></label>
+    <div class="dates" style="margin-top:12px"><button class="del" style="margin:0" id="lfDel">🗑 목록에서 빼기</button><button id="lfOk">저장하기</button></div>
+    <button style="width:100%;margin-top:8px;background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="this.closest('.modal').remove()">닫기</button>
+  </div>`;
+  document.body.appendChild(m);
+  m.querySelector("#lfOk").onclick = async ()=>{
+    const vb=m.querySelector("#rvV"); if(vb && !vb.querySelector("input:checked") && !m.querySelector("#rvP").checked && !m.querySelector("#rvPub").checked){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
+    const ok = await updFree(f,{status:m.querySelector("#lfS").value, plan_month:+m.querySelector("#lfM").value||null,
+      started_on:m.querySelector("#rvS").value||null, finished_on:m.querySelector("#rvF").value||null,
+      quote:m.querySelector("#rvQ").value.trim(), recommend:m.querySelector("#rvR").value.trim(), memo:m.querySelector("#rvM").value.trim(),
+      vis:readVis("rvV"), is_public:m.querySelector("#rvPub").checked, is_private:m.querySelector("#rvP").checked});
+    if(ok){ m.remove(); toast("저장했어요"); }
+  };
+  m.querySelector("#lfDel").onclick = ()=>{ m.remove(); adminModal(`<h2>목록에서 빼기</h2><p>『${esc(f.title)}』을(를) 목록에서 뺄까요?<br>소감도 함께 지워져요.</p>`, async ()=>{ await delFree(f.id); }); };
+}
+function editGoal(){
+  const st = myStats(myName);
+  adminModal(`<h2>🎯 2027 목표</h2><p>올해 몇 권 읽을까요?</p><input id="glN" type="number" inputmode="numeric" min="1" max="100" value="${st.goal}">
+    <label class="pv" style="justify-content:center;margin:6px 0 4px"><input type="checkbox" id="glI" ${st.inc?"checked":""}> 함께 읽기 책도 목표에 포함</label>`, async m=>{
+    const n = Math.max(1, Math.min(100, parseInt(m.querySelector("#glN").value)||12)), inc = m.querySelector("#glI").checked;
+    if(LIVE){ const r = await rpc("bc_goal_set",{p_goal:n,p_include:inc}); if(!r.ok) return false; await reload(); }
+    else { goals[myName]={goal:n,include_club:inc}; try{localStorage.setItem("bookclub_goals_"+CLUB,JSON.stringify(goals));}catch(e){} render(); }
+    toast(`🎯 목표를 ${n}권으로 정했어요`);
+  });
 }
 function openBook(i){
-  const x = shelfList[i]; const mine = shelfOwner===myName;
+  const x = shelfList[i];
+  if(x.k==="free") return openFree(x.id);
   const m = document.createElement("div"); m.className="modal"; m.onclick=e=>{ if(e.target===m) m.remove(); };
-  m.innerHTML = `<div class="box pop"><div class="tag" style="color:${x.b.c}">${esc(x.k==="club"?x.b.m+"월 모임 책":x.k==="bonus"?"보너스 책":"따로 읽은 책")}</div>
+  m.innerHTML = `<div class="box pop"><div class="tag" style="color:${x.b.c}">${esc(x.k==="club"?x.b.m+"월 함께 읽기":"보너스 책")}</div>
     <h2>${esc(x.b.t)}</h2><div class="au2">${esc(x.b.a)}${x.f?` · 완독 ${fmt(x.f)}`:""} ${link(x.b)}</div>
     ${x.rec?`<div class="rec" style="--c:${x.b.c};margin-top:12px;text-align:left">🙌 <b>이런 분께 추천</b>${esc(x.rec)}</div>`:""}
     ${x.quote?`<div class="pq" style="--c:${x.b.c}">“${esc(x.quote)}”</div>`:""}
     <div class="pm">${x.memo?esc(x.memo):'<span class="empty">소감이 아직 없어요</span>'}</div>
-    <button onclick="this.closest('.modal').remove()">닫기</button>
-    ${x.k==="free"&&mine?`<button class="del" onclick="delFree(${x.id});this.closest('.modal').remove()">책장에서 빼기</button>`:""}</div>`;
+    <button onclick="this.closest('.modal').remove()">닫기</button></div>`;
   document.body.appendChild(m);
 }
 /* 책 검색: 구글 북스(키 없이 사용) → 제목·저자·ISBN 자동 입력 */
@@ -672,17 +794,19 @@ function pickBook(i){
   document.getElementById("fResults").innerHTML = ""; document.getElementById("fSearch").value = "";
   toast("📖 책 정보를 채웠어요");
 }
-async function addFree(){
-  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim(), pv=document.getElementById("fPriv").checked, pub=document.getElementById("fPub").checked;
-  const fv=document.getElementById("fVis"); if(fv && !fv.querySelector("input:checked") && !pv && !pub){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
+async function addList(){
+  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim();
+  const st=document.getElementById("fStatus").value, mo=+document.getElementById("fMonth").value||null;
   let ln=document.getElementById("fLink").value.trim(); if(ln && !/^https:\/\//i.test(ln)){ toast("링크는 https:// 로 시작해야 해요"); return; }
   if(!t){ toast("책 제목을 적어 주세요"); return; }
+  let nid = null;
   if(LIVE){
-    if(!(await rpc("bc_free_add",{p_title:t,p_author:a,p_memo:mm,p_quote:qq,p_rec:rr,p_private:pv,p_link:ln,p_isbn:fIsbn,p_vis:readVis("fVis"),p_public:pub&&!pv})).ok) return;
-    await reload();
-  } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,is_private:pv,link:ln,isbn:fIsbn,finished_on:today(),created_at:new Date().toISOString()}); saveLocal(); render(); }
-  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value=""); document.getElementById("fPriv").checked=false; document.getElementById("fPub").checked=false; document.getElementById("fLink").value=""; fIsbn="";
-  toast("📚 책장에 꽂았어요!");
+    const r = await rpc("bc_list_add",{p_title:t,p_author:a,p_link:ln,p_isbn:fIsbn,p_status:st,p_month:mo}); if(!r.ok) return;
+    nid = r.data; await reload();
+  } else { nid=Date.now(); frees.push({id:nid,name:myName,title:t,author:a,link:ln,isbn:fIsbn,status:st,plan_month:mo,started_on:st!=="plan"?today():null,finished_on:st==="done"?today():null,memo:"",quote:"",recommend:"",created_at:new Date().toISOString()}); saveLocal(); render(); }
+  ["fTitle","fAuthor","fLink"].forEach(id=>document.getElementById(id).value=""); fIsbn=""; document.getElementById("fMonth").value=""; document.getElementById("fStatus").value="plan";
+  toast(st==="done"?"🎉 완독한 책을 담았어요!":"📋 목록에 담았어요!");
+  if(st==="done" && nid) setTimeout(()=>openFree(nid, true), 400);
 }
 /* ===== 책 처방전 =====
    AI(제미나이)는 아래 CATALOG 안의 후보 책 중에서만 고르게 해서, 없는 책을 추천하지 않아요.
