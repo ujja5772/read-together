@@ -194,6 +194,14 @@ label.pv input{width:18px;height:18px}
 .glink{font-size:12px;color:var(--sub);word-break:break-all;background:#f8f3ea;border-radius:8px;padding:6px 8px}
 .x2{background:none;border:none;color:#b08a8a;cursor:pointer;font-size:12px;padding:0 0 0 4px}
 .gadd{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px}
+.surf{border:none;background:linear-gradient(90deg,#3f8a95,#4a7aa0);color:#fff;border-radius:20px;padding:9px 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(63,138,149,.3)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcard{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.pcard:hover{border-color:#3f8a95}
+.pcard b{font-size:16px}.pcard span{font-size:13px;color:#3f8a95;font-weight:700}.pcard small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.home .hh{font-size:16px;margin-bottom:10px}.home .hh span{font-size:13px;color:var(--sub);margin-left:6px}
+.case.mini{min-height:150px;border-width:8px}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -212,6 +220,7 @@ label.pv input{width:18px;height:18px}
     <button data-tab="main" class="on">📚 12권</button>
     <button data-tab="feed">💬 소감 나눔</button>
     <button data-tab="shelf">🗂️ 내 책장</button>
+    <button data-tab="explore">🌏 둘러보기</button>
     <button data-tab="rx">💊 책 처방전</button>
     <button data-tab="friends">👭 친구들 진행</button>
     <button data-tab="bonus">✨ 보너스 책</button>
@@ -222,6 +231,7 @@ label.pv input{width:18px;height:18px}
     <div class="shelfbar"><select id="feedSel" onchange="feedBook=this.value;renderFeed()"></select><button class="chip" onclick="reload()">↻ 새로고침</button></div>
     <div id="feed"></div>
   </section>
+  <section id="tab-explore" hidden><div id="exBox"></div></section>
   <section id="tab-shelf" hidden>
     <div class="shelfbar">
       <select id="ownerSel" onchange="shelfOwner=this.value;renderShelf()"></select>
@@ -241,7 +251,8 @@ label.pv input{width:18px;height:18px}
         <input id="fRec" class="wide" maxlength="200" placeholder="🙌 이런 사람에게 추천해요 (선택)">
         <textarea id="fMemo" class="wide" rows="4" maxlength="2000" placeholder="소감 (길게 써도 돼요)"></textarea>
         <div class="wide" id="fVisWrap"></div>
-        <label class="pv wide"><input type="checkbox" id="fPriv"> 🔒 나만 보기 <span>소감·구절·추천사 비공개 (책 제목은 책장에 보여요)</span></label>
+        <label class="pv wide"><input type="checkbox" id="fPub" onchange="if(this.checked)document.getElementById('fPriv').checked=false"> 🌏 전체 공개 <span>다른 모임 사람도 ‘둘러보기’에서 볼 수 있어요</span></label>
+        <label class="pv wide" style="margin-top:0"><input type="checkbox" id="fPriv" onchange="if(this.checked)document.getElementById('fPub').checked=false"> 🔒 나만 보기 <span>소감·구절·추천사 비공개 (책 제목은 책장에 보여요)</span></label>
         <button onclick="addFree()">책장에 꽂기</button>
       </div>
     </div>
@@ -366,7 +377,7 @@ async function save(item, patch){
   if(!r.finished) r.finished_on = null;
   r.updated_at = new Date().toISOString();
   if(LIVE){
-    const res = await rpc("bc_save",{p_item:item,p_started:r.started,p_finished:r.finished,p_memo:r.memo||"",p_quote:r.quote||"",p_rec:r.recommend||"",p_s:r.started_on,p_f:r.finished_on,p_private:!!r.is_private,p_vis:r.vis||[]});
+    const res = await rpc("bc_save",{p_item:item,p_started:r.started,p_finished:r.finished,p_memo:r.memo||"",p_quote:r.quote||"",p_rec:r.recommend||"",p_s:r.started_on,p_f:r.finished_on,p_private:!!r.is_private,p_vis:r.vis||[],p_public:!!r.is_public&&!r.is_private});
     if(!res.ok){ await reload(); return false; }
   } else saveLocal();
   render(); return true;
@@ -421,16 +432,17 @@ function openReview(item){
     <label>🙌 이런 사람에게 추천해요 (추천사)</label><input id="rvR" class="memo" maxlength="200" placeholder="예: 요즘 사는 게 퍽퍽한 친구에게, 아이 재우고 혼자 울고 싶은 밤에" value="${esc(r.recommend)}">
     <label>💭 소감</label><textarea id="rvM" rows="7" maxlength="2000" placeholder="짧게도, 길게도 좋아요">${esc(r.memo)}</textarea>
     ${visBox("rvV", r.vis)}
-    <label class="pv"><input type="checkbox" id="rvP" ${r.is_private?"checked":""}> 🔒 나만 보기 (비공개) <span>소감·구절·추천사가 친구들에게 보이지 않아요</span></label>
+    <label class="pv"><input type="checkbox" id="rvPub" ${r.is_public?"checked":""} onchange="if(this.checked)document.getElementById('rvP').checked=false"> 🌏 전체 공개 <span>다른 모임 사람도 ‘둘러보기’에서 볼 수 있어요</span></label>
+    <label class="pv" style="margin-top:6px"><input type="checkbox" id="rvP" ${r.is_private?"checked":""} onchange="if(this.checked)document.getElementById('rvPub').checked=false"> 🔒 나만 보기 (비공개) <span>소감·구절·추천사가 친구들에게 보이지 않아요</span></label>
     <div class="cnt"><span id="rvC">${(r.memo||"").length}</span> / 2000</div>
     <div class="dates" style="margin-top:12px"><button style="background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="this.closest('.modal').remove()">취소</button><button id="rvOk">저장하기</button></div>
   </div>`;
   document.body.appendChild(m);
   const M=m.querySelector("#rvM"); M.oninput=()=>m.querySelector("#rvC").textContent=M.value.length;
   m.querySelector("#rvOk").onclick = async ()=>{
-    const vb=m.querySelector("#rvV"); if(vb && !vb.querySelector("input:checked") && !m.querySelector("#rvP").checked){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
+    const vb=m.querySelector("#rvV"); if(vb && !vb.querySelector("input:checked") && !m.querySelector("#rvP").checked && !m.querySelector("#rvPub").checked){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
     const S=m.querySelector("#rvS").value||null, F=m.querySelector("#rvF").value||null;
-    const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(), is_private:m.querySelector("#rvP").checked, vis:readVis("rvV"),
+    const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(), is_private:m.querySelector("#rvP").checked, is_public:m.querySelector("#rvPub").checked, vis:readVis("rvV"),
       started_on:S, finished_on:F, started: !!(S||F)||!!r.started, finished: !!F});
     if(ok!==false){ m.remove(); toast("💬 소감을 남겼어요!"); }
   };
@@ -441,8 +453,8 @@ function goFeed(item){ feedBook=item; document.querySelector('.tabs button[data-
 const EMOJIS = ["❤️","👏","🥹","🤣","💡","🔥"];
 function feedEntries(){
   const list = [];
-  rows.filter(r=>r.memo||r.quote||r.recommend).forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,priv:r.is_private,vis:r.vis,priv:r.is_private,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
-  frees.filter(f=>f.memo||f.quote||f.recommend).forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,url:freeUrl(f),c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,priv:f.is_private,vis:f.vis,f:f.finished_on,at:f.created_at||f.finished_on||""}));
+  rows.filter(r=>r.memo||r.quote||r.recommend).forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,priv:r.is_private,pub:r.is_public,vis:r.vis,priv:r.is_private,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
+  frees.filter(f=>f.memo||f.quote||f.recommend).forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,url:freeUrl(f),c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,priv:f.is_private,pub:f.is_public,vis:f.vis,f:f.finished_on,at:f.created_at||f.finished_on||""}));
   return list.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 function renderFeed(){
@@ -450,33 +462,80 @@ function renderFeed(){
   const sel = document.getElementById("feedSel");
   sel.innerHTML = `<option value="">📚 전체 소감 (${all.length})</option><option value="rec" ${feedBook==="rec"?"selected":""}>🙌 추천사만 모아 보기 (${all.filter(e=>e.rec).length})</option>` + [...BOOKS,...BONUS].map(b=>{const n=all.filter(e=>e.item===b.id).length; return `<option value="${b.id}" ${feedBook===b.id?"selected":""}>${b.m?b.m+"월 · ":"보너스 · "}${esc(b.t)} (${n})</option>`;}).join("") + `<option value="free" ${feedBook==="free"?"selected":""}>📖 따로 읽은 책 (${all.filter(e=>e.item==="free").length})</option>`;
   const list = feedBook==="rec" ? all.filter(e=>e.rec) : feedBook ? all.filter(e=>e.item===feedBook) : all;
-  document.getElementById("feed").innerHTML = list.length ? list.map(e=>{
-    const rs = reacts.filter(x=>x.target===e.target), cs = comments.filter(x=>x.target===e.target);
-    return `<div class="post" style="--c:${e.b.c}" data-t="${esc(e.target)}">
-      <div class="ph2"><b>${esc(e.name)}</b><span>님의</span><a class="bt" href="${esc(e.b.url||aladinBy("",e.b.t,e.b.a))}" target="_blank" rel="noopener" style="text-decoration:none">『${esc(e.b.t)}』</a><span>${e.f?`· 완독 ${fmt(e.f)}`:e.s?`· ${fmt(e.s)}부터 읽는 중`:""}</span>${e.priv?'<span style="margin-left:auto;font-size:12px">🔒 나만 보기</span>':e.name===myName&&visLabel(e.vis)?`<span style="margin-left:auto;font-size:12px">${esc(visLabel(e.vis))}</span>`:""}</div>
+  document.getElementById("feed").innerHTML = list.length ? list.map(e=>postHTML(e, reacts, comments, curGroup)).join("")
+    : `<div class="panel" style="text-align:center;color:var(--sub)">아직 소감이 없어요. 첫 소감을 남겨 보세요! ✏️</div>`;
+}
+function postHTML(e, RS, CS, g){
+  const rs = RS.filter(x=>x.target===e.target), cs = CS.filter(x=>x.target===e.target);
+  const label = e.priv ? "🔒 나만 보기" : e.name===myName ? (e.pub ? "🌏 전체 공개" : visLabel(e.vis)) : "";
+  return `<div class="post" style="--c:${e.b.c}" data-t="${esc(e.target)}" data-g="${esc(g)}">
+      <div class="ph2"><b>${g==="*"?`<a href="javascript:void 0" onclick="visitHome(this.dataset.n)" data-n="${esc(e.name)}" style="color:inherit">${esc(e.name)}</a>`:esc(e.name)}</b><span>님의</span><a class="bt" href="${esc(e.b.url||aladinBy("",e.b.t,e.b.a))}" target="_blank" rel="noopener" style="text-decoration:none">『${esc(e.b.t)}』</a><span>${e.f?`· 완독 ${fmt(e.f)}`:e.s?`· ${fmt(e.s)}부터 읽는 중`:""}</span>${label?`<span style="margin-left:auto;font-size:12px">${esc(label)}</span>`:""}</div>
       ${e.rec?`<div class="rec big">🙌 <b>이런 분께 추천해요</b> ${esc(e.rec)}</div>`:""}
       ${e.quote?`<blockquote>“${esc(e.quote)}”</blockquote>`:""}
       ${e.memo?`<div class="body ${e.memo.length>220?"clamp":""}" onclick="this.classList.remove('clamp')">${esc(e.memo)}</div>`:""}
       <div class="reacts">${EMOJIS.map(em=>{const who=rs.filter(x=>x.emoji===em); const on=who.some(x=>x.name===myName);
         return `<button class="${on?"on":""}" onclick="toggleReact(this,'${em}')" title="${esc(who.map(x=>x.name).join(", "))}">${em}${who.length?` <b>${who.length}</b>`:""}</button>`;}).join("")}</div>
-      <div class="cmts">${cs.map(c=>`<div>${c.name===myName?`<button class="x" onclick="delComment(${c.id})">✕</button>`:""}<b>${esc(c.name)}</b>${esc(c.body)}<small>${fmt((c.created_at||"").slice(0,10))}</small></div>`).join("")}</div>
+      <div class="cmts">${cs.map(c=>`<div>${c.name===myName?`<button class="x" onclick="delComment(${c.id},this)">✕</button>`:""}<b>${esc(c.name)}</b>${esc(c.body)}<small>${fmt((c.created_at||"").slice(0,10))}</small></div>`).join("")}</div>
       <div class="cin"><input maxlength="300" placeholder="댓글로 응원하기" onkeydown="if(event.key==='Enter'&&!event.isComposing)addComment(this)"><button onclick="addComment(this.previousElementSibling)">등록</button></div>
-    </div>`;}).join("") : `<div class="panel" style="text-align:center;color:var(--sub)">아직 소감이 없어요. 첫 소감을 남겨 보세요! ✏️</div>`;
+    </div>`;
 }
+async function afterSocial(g){ if(g==="*") await loadExplore(); else await reload(); }
 async function toggleReact(btn, em){
-  const t = btn.closest(".post").dataset.t;
-  if(LIVE){ if((await rpc("bc_react",{p_group:curGroup,p_target:t,p_emoji:em})).ok) await reload(); return; }
+  const t = btn.closest(".post").dataset.t, g = btn.closest(".post").dataset.g || curGroup;
+  if(LIVE){ if((await rpc("bc_react",{p_group:g,p_target:t,p_emoji:em})).ok) await afterSocial(g); return; }
   const mine = reacts.find(x=>x.target===t && x.name===myName && x.emoji===em);
   mine ? reacts=reacts.filter(x=>x!==mine) : reacts.push({id:Date.now(),target:t,name:myName,emoji:em}); saveLocal(); renderFeed();
 }
 async function addComment(input){
-  const t = input.closest(".post").dataset.t, body = input.value.trim(); if(!body) return;
-  if(LIVE){ if((await rpc("bc_comment_add",{p_group:curGroup,p_target:t,p_body:body})).ok) await reload(); return; }
+  const t = input.closest(".post").dataset.t, g = input.closest(".post").dataset.g || curGroup, body = input.value.trim(); if(!body) return;
+  if(LIVE){ if((await rpc("bc_comment_add",{p_group:g,p_target:t,p_body:body})).ok) await afterSocial(g); return; }
   comments.push({id:Date.now(),target:t,name:myName,body,created_at:new Date().toISOString()}); saveLocal(); renderFeed();
 }
-async function delComment(id){
-  if(LIVE){ if((await rpc("bc_comment_del",{p_id:id})).ok) await reload(); return; }
+async function delComment(id, btn){
+  const g = btn?.closest(".post")?.dataset.g || curGroup;
+  if(LIVE){ if((await rpc("bc_comment_del",{p_id:id})).ok) await afterSocial(g); return; }
   comments=comments.filter(c=>c.id!==id); saveLocal(); renderFeed();
+}
+
+/* ===== 🌏 둘러보기 (싸이월드 파도타기처럼) ===== */
+let EX = null, exOwner = "";
+async function loadExplore(){
+  if(!LIVE || !myPin) return;
+  const r = await rpc("bc_explore",{}); if(!r.ok) return;
+  EX = r.data; renderExplore();
+}
+function exEntries(){
+  if(!EX) return [];
+  const list = [];
+  EX.rows.forEach(r=>{ const b=bookById(r.item); if(b) list.push({target:`r:${r.name}:${r.item}`,item:r.item,name:r.name,b,memo:r.memo,quote:r.quote,rec:r.recommend,pub:true,s:r.started_on,f:r.finished_on,at:r.updated_at||""}); });
+  EX.frees.forEach(f=>list.push({target:`f:${f.id}`,item:"free",name:f.name,b:{t:f.title,a:f.author,url:freeUrl(f),c:PALETTE[hash(f.title)%12]},memo:f.memo,quote:f.quote,rec:f.recommend,pub:true,f:f.finished_on,at:f.created_at||""}));
+  return list.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function visitHome(n){ exOwner = n; document.querySelector('.tabs button[data-tab="explore"]').click(); window.scrollTo(0,0); }
+function surf(){
+  const names = [...new Set(exEntries().map(e=>e.name))].filter(n=>n!==myName && n!==exOwner);
+  if(!names.length){ toast("아직 놀러 갈 책장이 없어요 🌊"); return; }
+  exOwner = names[Math.floor(Math.random()*names.length)]; renderExplore(); window.scrollTo(0,0); toast(`🌊 ${exOwner} 님 책장으로 파도타기!`);
+}
+function renderExplore(){
+  const box = document.getElementById("exBox");
+  if(!LIVE){ box.innerHTML = `<div class="panel" style="text-align:center">둘러보기는 서버에 연결된 상태에서만 쓸 수 있어요.</div>`; return; }
+  if(!EX){ box.innerHTML = `<div class="panel" style="text-align:center;color:var(--sub)">불러오는 중…</div>`; loadExplore(); return; }
+  const all = exEntries();
+  const people = {}; all.forEach(e=>{ (people[e.name] ||= []).push(e); });
+  const names = Object.keys(people).sort((a,b)=>people[b].length-people[a].length);
+  const top = `<div class="shelfbar"><button class="surf" onclick="surf()">🌊 파도타기</button>${exOwner?`<button class="chip" onclick="exOwner='';renderExplore()">← 둘러보기 처음으로</button>`:""}<button class="chip" onclick="EX=null;renderExplore()">↻</button></div>`;
+  if(exOwner){
+    const mine = people[exOwner] || [];
+    box.innerHTML = top + `<div class="home"><div class="hh">🏠 <b>${esc(exOwner)}</b> 님의 공개 책장 <span>전체 공개 ${mine.length}권</span></div>
+      <div class="case mini">${mine.map(e=>`<div class="slot"><div class="spine" style="background-color:${e.b.c};height:${92+hash(e.b.t)%36}px" title="${esc(e.b.t)}">${esc(e.b.t)}</div></div>`).join("") || '<div class="emptyshelf">아직 전체 공개한 책이 없어요</div>'}</div></div>
+      ${mine.map(e=>postHTML(e, EX.reacts, EX.comments, "*")).join("")}`;
+    return;
+  }
+  box.innerHTML = top + `<p class="note" style="text-align:left">다른 모임 사람들이 <b>🌏 전체 공개</b>로 올린 소감이에요. 이름을 누르면 그 사람 책장에 놀러 가요.</p>
+    <div class="people">${names.map(n=>`<button class="pcard" data-n="${esc(n)}" onclick="visitHome(this.dataset.n)"><b>${esc(n)}</b><span>📚 공개 ${people[n].length}권</span><small>최근: ${esc(people[n][0].b.t)}</small></button>`).join("") || '<div class="empty">아직 전체 공개 글이 없어요. 내 소감을 🌏 전체 공개로 올려 보세요!</div>'}</div>
+    <h3 style="margin:22px 0 10px">✨ 최신 공개 소감</h3>
+    ${all.slice(0,30).map(e=>postHTML(e, EX.reacts, EX.comments, "*")).join("")}`;
 }
 
 function renderGroupBar(){
@@ -614,15 +673,15 @@ function pickBook(i){
   toast("📖 책 정보를 채웠어요");
 }
 async function addFree(){
-  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim(), pv=document.getElementById("fPriv").checked;
-  const fv=document.getElementById("fVis"); if(fv && !fv.querySelector("input:checked") && !pv){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
+  const t=document.getElementById("fTitle").value.trim(), a=document.getElementById("fAuthor").value.trim(), mm=document.getElementById("fMemo").value.trim(), qq=document.getElementById("fQuote").value.trim(), rr=document.getElementById("fRec").value.trim(), pv=document.getElementById("fPriv").checked, pub=document.getElementById("fPub").checked;
+  const fv=document.getElementById("fVis"); if(fv && !fv.querySelector("input:checked") && !pv && !pub){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
   let ln=document.getElementById("fLink").value.trim(); if(ln && !/^https:\/\//i.test(ln)){ toast("링크는 https:// 로 시작해야 해요"); return; }
   if(!t){ toast("책 제목을 적어 주세요"); return; }
   if(LIVE){
-    if(!(await rpc("bc_free_add",{p_title:t,p_author:a,p_memo:mm,p_quote:qq,p_rec:rr,p_private:pv,p_link:ln,p_isbn:fIsbn,p_vis:readVis("fVis")})).ok) return;
+    if(!(await rpc("bc_free_add",{p_title:t,p_author:a,p_memo:mm,p_quote:qq,p_rec:rr,p_private:pv,p_link:ln,p_isbn:fIsbn,p_vis:readVis("fVis"),p_public:pub&&!pv})).ok) return;
     await reload();
   } else { frees.push({id:Date.now(),name:myName,title:t,author:a,memo:mm,quote:qq,recommend:rr,is_private:pv,link:ln,isbn:fIsbn,finished_on:today(),created_at:new Date().toISOString()}); saveLocal(); render(); }
-  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value=""); document.getElementById("fPriv").checked=false; document.getElementById("fLink").value=""; fIsbn="";
+  ["fTitle","fAuthor","fMemo","fQuote","fRec"].forEach(id=>document.getElementById(id).value=""); document.getElementById("fPriv").checked=false; document.getElementById("fPub").checked=false; document.getElementById("fLink").value=""; fIsbn="";
   toast("📚 책장에 꽂았어요!");
 }
 /* ===== 책 처방전 =====
@@ -847,7 +906,7 @@ async function renameMe(from,to){
 let adminPw = "";   // 이 화면을 닫으면 사라져요 (저장 안 함)
 function openAdmin(){
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
-  ["main","feed","shelf","rx","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden=true);
+  ["main","feed","shelf","explore","rx","friends","bonus"].forEach(t=>document.getElementById("tab-"+t).hidden=true);
   document.getElementById("tab-admin").hidden=false; window.scrollTo(0,0); renderAdmin();
 }
 async function renderAdmin(){
@@ -963,8 +1022,9 @@ function toast(t){ const el=document.getElementById("toast"); el.textContent=t; 
 
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["main","feed","shelf","rx","friends","bonus","admin"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
+  ["main","feed","shelf","explore","rx","friends","bonus","admin"].forEach(t=>document.getElementById("tab-"+t).hidden = t!==b.dataset.tab);
   if(b.dataset.tab==="friends" && LIVE) reload();
+  if(b.dataset.tab==="explore") { if(!b.dataset.keep) {} renderExplore(); }
 });
 window.addEventListener("focus",()=>{ if(LIVE) reload(); });
 
