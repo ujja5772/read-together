@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 함께 읽는 열두 달</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="열두 달">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -217,6 +224,11 @@ label.pv input{width:18px;height:18px}
 .lstat{font-size:12px;color:var(--sub);white-space:nowrap}
 .addform select{border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;background:#fff;min-width:0}
 .box.wide select.memo{text-align:left}
+.nstep{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.nstep.ok{color:#2f5d50;font-weight:700}
+.nstep ol{margin:6px 0 4px 20px}.nstep small{color:var(--sub)}
+.nbtn{display:block;width:100%;margin-top:10px;border:none;background:var(--ink);color:#fff;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+.nbtn.off{background:#fff;color:#a04a4a;border:1.5px solid #e2c3c3}
 .pop .del{background:none;color:#a04a4a;border:1.5px solid #e2c3c3;margin-top:8px}
 </style>
 </head>
@@ -456,9 +468,11 @@ function openReview(item){
   m.querySelector("#rvOk").onclick = async ()=>{
     const vb=m.querySelector("#rvV"); if(vb && !vb.querySelector("input:checked") && !m.querySelector("#rvP").checked && !m.querySelector("#rvPub").checked){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
     const S=m.querySelector("#rvS").value||null, F=m.querySelector("#rvF").value||null;
+    const wasEmpty = !(r.memo||r.quote||r.recommend);
     const ok = await save(item,{quote:m.querySelector("#rvQ").value.trim(), memo:M.value.trim(), recommend:m.querySelector("#rvR").value.trim(), is_private:m.querySelector("#rvP").checked, is_public:m.querySelector("#rvPub").checked, vis:readVis("rvV"),
       started_on:S, finished_on:F, started: !!(S||F)||!!r.started, finished: !!F});
-    if(ok!==false){ m.remove(); toast("💬 소감을 남겼어요!"); }
+    if(ok!==false){ m.remove(); toast("💬 소감을 남겼어요!");
+      const nr = get(myName,item)||{}; if(wasEmpty && (nr.memo||nr.quote||nr.recommend) && !nr.is_private) pushNotify("post", `r:${myName}:${item}`); }
   };
 }
 function goFeed(item){ feedBook=item; document.querySelector('.tabs button[data-tab="feed"]').click(); }
@@ -502,7 +516,7 @@ async function toggleReact(btn, em){
 }
 async function addComment(input){
   const t = input.closest(".post").dataset.t, g = input.closest(".post").dataset.g || curGroup, body = input.value.trim(); if(!body) return;
-  if(LIVE){ if((await rpc("bc_comment_add",{p_group:g,p_target:t,p_body:body})).ok) await afterSocial(g); return; }
+  if(LIVE){ if((await rpc("bc_comment_add",{p_group:g,p_target:t,p_body:body})).ok){ pushNotify("comment", t, g, body); await afterSocial(g); } return; }
   comments.push({id:Date.now(),target:t,name:myName,body,created_at:new Date().toISOString()}); saveLocal(); renderFeed();
 }
 async function delComment(id, btn){
@@ -580,7 +594,7 @@ function visLabel(vis){ if(!vis||!vis.length||myGroups.length<2) return ""; retu
 
 function render(){
   renderGroupBar();
-  document.getElementById("me").innerHTML = myName ? `<b>${esc(myName)}</b> 님으로 기록 중 · <button onclick="askName(true)">이름 바꾸기</button>` : "";
+  document.getElementById("me").innerHTML = myName ? `<b>${esc(myName)}</b> 님으로 기록 중 · <button onclick="askName(true)">이름 바꾸기</button> · <button onclick="openNotify()">🔔 알림·앱 설치</button>` : "";
   document.getElementById("modeBadge").innerHTML = LIVE ? "" : '<span class="mode">미리보기 모드 · 이 기기에만 저장돼요</span>';
   document.getElementById("mainGrid").innerHTML = BOOKS.map(b=>card(b,false)).join("");
   document.getElementById("bonusGrid").innerHTML = BONUS.map(b=>card(b,true)).join("");
@@ -738,11 +752,13 @@ function openFree(id, afterDone){
   document.body.appendChild(m);
   m.querySelector("#lfOk").onclick = async ()=>{
     const vb=m.querySelector("#rvV"); if(vb && !vb.querySelector("input:checked") && !m.querySelector("#rvP").checked && !m.querySelector("#rvPub").checked){ toast("모임을 하나 이상 고르거나 '나만 보기'를 체크해 주세요"); return; }
+    const wasEmpty = !(f.memo||f.quote||f.recommend);
     const ok = await updFree(f,{status:m.querySelector("#lfS").value, plan_month:+m.querySelector("#lfM").value||null,
       started_on:m.querySelector("#rvS").value||null, finished_on:m.querySelector("#rvF").value||null,
       quote:m.querySelector("#rvQ").value.trim(), recommend:m.querySelector("#rvR").value.trim(), memo:m.querySelector("#rvM").value.trim(),
       vis:readVis("rvV"), is_public:m.querySelector("#rvPub").checked, is_private:m.querySelector("#rvP").checked});
-    if(ok){ m.remove(); toast("저장했어요"); }
+    if(ok){ m.remove(); toast("저장했어요");
+      const nf = freeById(f.id)||{}; if(wasEmpty && (nf.memo||nf.quote||nf.recommend) && !nf.is_private) pushNotify("post", `f:${f.id}`); }
   };
   m.querySelector("#lfDel").onclick = ()=>{ m.remove(); adminModal(`<h2>목록에서 빼기</h2><p>『${esc(f.title)}』을(를) 목록에서 뺄까요?<br>소감도 함께 지워져요.</p>`, async ()=>{ await delFree(f.id); }); };
 }
@@ -1142,6 +1158,62 @@ function adminChange(){
   });
 }
 
+/* ===== 🔔 앱 설치 + 알림 ===== */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; });
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+const PUSH_FN = () => SUPABASE_URL + "/functions/v1/book-push";
+function pushNotify(kind, target, group, text){
+  if(!LIVE || !myPin) return;
+  fetch(PUSH_FN(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"notify",kind,target,group:group||"",text:text||"",name:myName,pin:myPin})}).catch(()=>{});
+}
+function b64ToBytes(b64){ const p="=".repeat((4-b64.length%4)%4); const s=atob((b64+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...s].map(c=>c.charCodeAt(0))); }
+async function currentSub(){ try{ const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); }catch(e){ return null; } }
+async function openNotify(){
+  const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const sub = canPush ? await currentSub() : null;
+  let prefs = {posts:true, comments:true}; try{ prefs = JSON.parse(localStorage.getItem("bookclub_push_"+CLUB)) || prefs; }catch(e){}
+  const m = document.createElement("div"); m.className="modal"; m.onclick=e=>{ if(e.target===m) m.remove(); };
+  let install = "";
+  if(isStandalone) install = `<div class="nstep ok">✅ 앱으로 설치되어 있어요</div>`;
+  else if(isIOS) install = `<div class="nstep"><b>📲 아이폰은 먼저 홈 화면에 추가해 주세요</b><ol><li>사파리 아래쪽 <b>공유 버튼(□↑)</b> 누르기</li><li><b>‘홈 화면에 추가’</b> 누르기</li><li>홈 화면에 생긴 <b>‘열두 달’ 아이콘</b>으로 다시 열기</li><li>여기서 <b>알림 켜기</b> 누르기</li></ol><small>아이폰은 홈 화면 앱에서만 알림을 받을 수 있어요.</small></div>`;
+  else install = `<div class="nstep"><b>📲 홈 화면에 앱으로 설치</b><br>${installEvt?`<button class="nbtn" id="nInstall">앱 설치하기</button>`:`<small>크롬 메뉴(⋮)에서 <b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 눌러 주세요.</small>`}</div>`;
+  const pushPart = !canPush ? `<div class="nstep"><small>이 브라우저에서는 알림을 받을 수 없어요.${isIOS&&!isStandalone?" 홈 화면에 추가한 뒤 다시 열어 주세요.":""}</small></div>`
+    : Notification.permission==="denied" ? `<div class="nstep"><small>알림이 차단되어 있어요. 휴대폰 설정 → 알림에서 이 앱(또는 브라우저)의 알림을 허용해 주세요.</small></div>`
+    : `<div class="nstep"><b>🔔 알림 받기</b>
+        <label class="pv"><input type="checkbox" id="nPosts" ${prefs.posts?"checked":""}> 📚 모임에 새 소감이 올라오면</label>
+        <label class="pv" style="margin-top:4px"><input type="checkbox" id="nCmts" ${prefs.comments?"checked":""}> 💬 내 글에 댓글이 달리면</label>
+        <button class="nbtn" id="nOn">${sub?"알림 설정 저장":"알림 켜기"}</button>${sub?`<button class="nbtn off" id="nOff">이 기기 알림 끄기</button>`:""}</div>`;
+  m.innerHTML = `<div class="box wide"><h2 style="text-align:left">🔔 알림·앱 설치</h2>${install}${pushPart}
+    <button style="width:100%;margin-top:12px;background:#fff;color:var(--ink);border:1.5px solid var(--line)" onclick="this.closest('.modal').remove()">닫기</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector("#nInstall")?.addEventListener("click", async ()=>{ installEvt.prompt(); await installEvt.userChoice; installEvt=null; m.remove(); });
+  m.querySelector("#nOn")?.addEventListener("click", async ()=>{
+    if(!LIVE || !myPin){ toast("먼저 이름과 비밀번호로 들어와 주세요"); return; }
+    const p = {posts:m.querySelector("#nPosts").checked, comments:m.querySelector("#nCmts").checked};
+    try{
+      if(await Notification.requestPermission()!=="granted"){ toast("알림을 허용해 주세요"); return; }
+      const reg = await navigator.serviceWorker.ready;
+      let s = await reg.pushManager.getSubscription();
+      if(!s){
+        const k = await (await fetch(PUSH_FN(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"key"})})).json();
+        s = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToBytes(k.key)});
+      }
+      const j = s.toJSON();
+      const r = await rpc("bc_push_sub",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_posts:p.posts,p_comments:p.comments});
+      if(!r.ok) return;
+      try{ localStorage.setItem("bookclub_push_"+CLUB, JSON.stringify(p)); }catch(e){}
+      m.remove(); toast("🔔 알림을 켰어요!");
+    }catch(e){ toast("알림을 켜지 못했어요. 홈 화면 앱에서 다시 시도해 주세요"); }
+  });
+  m.querySelector("#nOff")?.addEventListener("click", async ()=>{
+    const s = await currentSub(); if(s){ try{ await sb.rpc("bc_push_unsub",{p_endpoint:s.endpoint}); }catch(e){} await s.unsubscribe(); }
+    m.remove(); toast("이 기기 알림을 껐어요");
+  });
+}
+
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
@@ -1152,7 +1224,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
 });
 window.addEventListener("focus",()=>{ if(LIVE) reload(); });
 
-reload();
+reload().then(()=>{ const t = new URLSearchParams(location.search).get("tab"); if(t) document.querySelector(`.tabs button[data-tab="${t}"]`)?.click(); });
 if(!myName || (LIVE && !myPin)) askName(false);
 </script>
 </body>
